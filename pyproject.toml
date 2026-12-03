@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Learned-transform (AIQT) readout for quantum PDE solvers, benchmarked against RSR, FSR and PODR under equal shot budgets."
 readme = "README.md"
 license = {text = "Apache-2.0"}
-authors = [{name = "Aditya Kumar"}]
+authors = [{name = "Sumit Chongder"}]
 requires-python = ">=3.10"
 keywords = ["quantum computing", "readout", "quantum PDE solver", "quantum Fourier transform", "AIQT", "CFD"]
 classifiers = [
