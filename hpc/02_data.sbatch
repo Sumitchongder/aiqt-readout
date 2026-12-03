@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=aiqtr_data
-#SBATCH --partition=test            # EDIT
+#SBATCH --partition=small           # IITJ default partition (5-day limit)
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16          # snapshots are solved in parallel, one per core

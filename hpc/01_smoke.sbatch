@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=aiqtr_smoke
-#SBATCH --partition=test            # EDIT
+#SBATCH --partition=test            # IITJ test partition (4 h limit)
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4

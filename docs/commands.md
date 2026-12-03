@@ -24,44 +24,39 @@ git push -u origin main          # use a personal access token or SSH key when a
 
 Optional: `pip install pre-commit && pre-commit install` (strips notebook outputs before each commit).
 
-## 2. Run on the HPC (Slurm; per the cluster user guide)
+## 2. Run on the HPC (IITJ, Slurm)
 
-Never run computations on the login node; every step below that computes goes through `sbatch`. Keep data in `/scratch/data/$USER`.
+Never run computations on the login node; everything that computes goes through `sbatch`. Partitions: `test` (4 h limit) for setup and smoke tests, `small` (default, 5 days) for the studies. Python comes from the cluster module `python/3.11.7-gcc-12.2.0-5lq34nv` plus a virtual environment in `/scratch/data/$USER/venvs/aiqtr`.
 
 ```bash
-ssh <username>@172.25.0.81
-mkdir -p /scratch/data/$USER && cd /scratch/data/$USER
-git clone https://github.com/<your-github-username>/aiqt-readout.git
-#   (no internet on the login node? from your laptop instead:
-#    scp aiqt-readout.zip <username>@172.25.0.81:/scratch/data/<username>/  and then  unzip aiqt-readout.zip)
-cd aiqt-readout
-mkdir -p logs                     # Slurm writes logs here; it must exist before sbatch
-sinfo                             # list partitions; use one instead of <partition> below
+ssh m25iqt013@hpclogin.iitj.ac.in
+cd /scratch/data/m25iqt013
+git clone https://github.com/Sumitchongder/aiqt-readout.git    # creates aiqt-readout/
+cd aiqt-readout && mkdir -p logs
 
-sbatch -p <partition> hpc/00_setup_env.sbatch     # one time: Miniforge + Python 3.11 env in /scratch
-squeue -u $USER                                   # wait until it finishes
-tail logs/setup_*.log                             # must end with "OK 0.1.0 ..."
+sbatch hpc/00_setup_env.sbatch        # one time (test partition)
+squeue -u $USER
+tail logs/setup_*.log                 # must end with "OK 0.1.0 ..."
 
-sbatch -p <partition> hpc/01_smoke.sbatch         # tests + tiny end-to-end run
+sbatch hpc/01_smoke.sbatch            # tests + tiny end-to-end run (test partition)
 tail logs/smoke_*.log
 
-PARTITION=<partition> bash hpc/submit_pipeline.sh # all studies: data -> benchmark (with dependencies) + 5-seed array
+bash hpc/submit_pipeline.sh           # all studies on the small partition + 5-seed kill test
 squeue -u $USER
 
-# single study, or with overrides
-sbatch -p <partition> hpc/02_data.sbatch  configs/burgers_1d_killtest.yaml
-sbatch -p <partition> hpc/03_bench.sbatch configs/burgers_1d_killtest.yaml --set bench.repeats=30
-
-# results
 cat results/burgers_1d_killtest/KILL_TEST.md
 cat results/burgers_1d_killtest/REPORT.md
-ls  results/burgers_1d_killtest/figures/
-
-# copy results back (run on your laptop)
-scp -r <username>@172.25.0.81:/scratch/data/<username>/aiqt-readout/results ./results_hpc
 ```
 
-If the setup job fails because compute nodes have no internet, ask the HPC administrators how they want Python packages installed (a shared module, or permission to install on the login node) rather than installing there on your own.
+After changing code on your laptop: `git push` there, then `git pull` here before submitting.
+
+Copy results to the laptop (PowerShell):
+
+```powershell
+scp -r m25iqt013@hpclogin.iitj.ac.in:/scratch/data/m25iqt013/aiqt-readout/results E:\Projects\aiqt-readout\results_hpc
+```
+
+If the setup job stops with "cannot reach pypi.org", the compute nodes have no internet: ask the HPC administrators how packages should be installed rather than installing on the login node.
 
 ## 3. Run the QPU notebook (on your laptop, not on the HPC login node)
 
