@@ -1,0 +1,32 @@
+# Tiny end-to-end run (~1 min on a laptop). Used by CI and as a first check on HPC.
+name: smoke
+output_dir: results
+cache_dir: data
+dataset:
+  pde: burgers_1d
+  grid_qubits: [6]
+  counts: {train: 12, val: 6, test: 6, test_extrap: 4}
+  ranges:
+    nu: [0.004, 0.01, log]
+    amplitude: [0.3, 0.5, lin]
+    t: [0.3, 0.6, lin]
+  extrap_ranges:
+    nu: [0.003, 0.004, log]
+  fixed: {n_fine: 256}
+  seed: 0
+bench:
+  shots: [1000, 10000, 100000]
+  repeats: 2
+  targets: [0.05, 0.02]
+  primary_target: 0.05
+  kill_threshold: 1.5
+  kill_candidate: AIQT-R(pair+ext)
+  kill_baselines: [FSR-paper, FSR-diff]
+  methods:
+    - {label: RSR, kind: rsr, hyper: [0]}
+    - {label: FSR-paper, kind: fsr, estimator: paper, hyper: [4, 8]}
+    - {label: FSR-diff, kind: fsr, estimator: difference, hyper: [4, 8]}
+    - {label: AIQT-R(pair+ext), kind: aiqt, tier: pair, extend: true, hyper: [4, 8],
+       train: {steps: 20, restarts: 2, shots_ref: 100000}}
+    - {label: PODR, kind: podr, hyper: [4, 8]}
+extra: {example_shots: 10000}

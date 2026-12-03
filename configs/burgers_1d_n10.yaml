@@ -1,0 +1,42 @@
+# Grid scaling: Burgers shock, N = 1024 (same protocol as the kill test).
+name: burgers_1d_n10
+output_dir: results
+cache_dir: data
+notes: >
+  Decision rule fixed on 2026-12-03 before the full run. Hyper-parameters
+  (block size M / POD modes) are selected per shot budget on the val split.
+dataset:
+  pde: burgers_1d
+  grid_qubits: [10]
+  counts: {train: 120, val: 30, test: 40, test_extrap: 30}
+  ranges:
+    nu: [0.002, 0.01, log]
+    amplitude: [0.3, 0.6, lin]
+    t: [0.3, 0.8, lin]
+  extrap_ranges:
+    nu: [0.001, 0.002, log]     # sharper shocks than anything seen in training
+  fixed: {n_fine: 2048, mean: 1.0}
+  seed: 0
+bench:
+  shots: [316, 1000, 3162, 10000, 31623, 100000, 316228, 1000000, 3162278, 10000000]
+  repeats: 20
+  targets: [0.05, 0.02, 0.01, 0.005]
+  primary_target: 0.02
+  kill_threshold: 1.5
+  kill_candidate: AIQT-R(pair+ext)
+  kill_baselines: [FSR-paper, FSR-paper-lstsq, FSR-diff]
+  methods:
+    - {label: RSR, kind: rsr, hyper: [0]}
+    - {label: FSR-paper, kind: fsr, estimator: paper, hyper: [8, 16, 32, 64, 128]}
+    - {label: FSR-paper-lstsq, kind: fsr, estimator: paper, reconstruction: lstsq, hyper: [8, 16, 32, 64, 128]}
+    - {label: FSR-diff, kind: fsr, estimator: difference, hyper: [8, 16, 32, 64, 128]}
+    - {label: AIQT-R(global), kind: aiqt, tier: global, extend: false, hyper: [8, 16, 32, 64, 128],
+       train: {steps: 400, restarts: 4, shots_ref: 100000}}
+    - {label: AIQT-R(distance+ext), kind: aiqt, tier: distance, extend: true, hyper: [8, 16, 32, 64, 128],
+       train: {steps: 400, restarts: 6, shots_ref: 100000}}
+    - {label: AIQT-R(pair+ext), kind: aiqt, tier: pair, extend: true, hyper: [8, 16, 32, 64, 128],
+       train: {steps: 400, restarts: 8, shots_ref: 100000}}
+    - {label: AIQT-R(pair_local), kind: aiqt, tier: pair_local, extend: false, hyper: [8, 16, 32, 64, 128],
+       train: {steps: 400, restarts: 8, shots_ref: 100000}}
+    - {label: PODR, kind: podr, hyper: [8, 16, 32, 64, 128]}
+extra: {example_shots: 10000}

@@ -1,0 +1,55 @@
+{
+  "aiqt_readout": "0.1.0",
+  "git_commit": null,
+  "git_dirty": true,
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "torch": "2.15.0+cu132",
+  "host": "vm",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+  "slurm_job_id": null,
+  "time_utc": "2026-12-03T05:03:00Z",
+  "config": {
+    "pde": "burgers_1d",
+    "grid_qubits": [
+      8
+    ],
+    "counts": {
+      "train": 60,
+      "val": 15,
+      "test": 20,
+      "test_extrap": 15
+    },
+    "ranges": {
+      "nu": [
+        0.002,
+        0.01,
+        "log"
+      ],
+      "amplitude": [
+        0.3,
+        0.6,
+        "lin"
+      ],
+      "t": [
+        0.3,
+        0.8,
+        "lin"
+      ]
+    },
+    "extrap_ranges": {
+      "nu": [
+        0.001,
+        0.002,
+        "log"
+      ]
+    },
+    "fixed": {
+      "n_fine": 2048,
+      "mean": 1.0
+    },
+    "external_path": null,
+    "seed": 0
+  }
+}

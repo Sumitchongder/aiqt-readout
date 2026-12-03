@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+# generated (regenerate with `aiqtr`); commit final paper figures under paper/figures/
+data/
+results/
+logs/*
+!logs/.gitkeep
+# LaTeX
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz
+paper/*.pdf
+# secrets: never commit IBM Quantum tokens
+.env
+qiskit-ibm.json

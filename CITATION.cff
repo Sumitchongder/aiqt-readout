@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "aiqt-readout: learned-transform readout for quantum PDE solvers"
+authors:
+  - family-names: Kumar
+    given-names: Aditya
+version: 0.1.0
+date-released: 2026-12-03
+license: Apache-2.0
+repository-code: "https://github.com/Sumitchongder/aiqt-readout"
+keywords: [quantum computing, readout, quantum PDE solver, AIQT, quantum Fourier transform]

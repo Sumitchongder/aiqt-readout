@@ -1,0 +1,64 @@
+% Paper skeleton. Every number must come from results/<run>/REPORT.md, KILL_TEST.md or
+% benchmark.json; mark each with a comment naming the file. Build: latexmk -pdf main.tex
+\documentclass[aps,pra,twocolumn,superscriptaddress,nofootinbib]{revtex4-2}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,hyperref}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+% Title depends on the week-5 kill test (docs/research_plan.md).
+%  PASS  -> "Learned interpolating transforms for shot-efficient readout of quantum PDE solvers"
+%  FAIL  -> the title below (benchmark paper)
+\title{Readout for quantum PDE solvers under equal shot budgets:\\ estimators, error models, and the limits of learned flat transforms}
+
+\author{Aditya Kumar}
+\affiliation{\todo{affiliation}}
+\date{\today}
+
+\begin{abstract}
+Reading a solution out of a quantum computer can cancel the speed-up of a quantum partial-differential-equation solver.
+We compare real-space, Fourier-space (FSR), proper-orthogonal-decomposition (PODR) and learned-transform readout under a common protocol in which every shot of every circuit is counted and all hyper-parameters are chosen on validation data.
+\todo{one sentence: estimator result with number and spread, from REPORT.md}
+\todo{one sentence: learned AIQT result vs best FSR, with ratio from KILL\_TEST.md}
+We prove that every adaptive interpolating quantum transform without single-qubit rotations is a complex Hadamard matrix and therefore cannot localise features whose position varies across a data set, which explains \todo{result}.
+A closed-form shot-noise model predicts the Monte Carlo error to within \todo{x}\%.
+Experiments on \todo{backend} \todo{one sentence}.
+Code and data are openly available.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\todo{Readout bottleneck; FSR~\cite{huang2025fsr}, real vs Fourier readout~\cite{huang2025realfourier}, PODR~\cite{ichiki2026podr}, QML readout~\cite{williams2024readout}; AIQT~\cite{budiutama2025aiqt,budiutama2026aiqtencoding}. Contributions as a bullet list. State what is \emph{not} claimed.}
+
+\section{Readout as block estimation}
+\todo{Sec.~3 of docs/methods.md: block matrix $A = P_B U E$, shift circuit, two estimators, variance, Neyman allocation, reconstruction (Eq.~(4) vs least squares).}
+
+\section{Adaptive interpolating transforms}
+\todo{Tiers; Lemma (flat magnitudes) with proof; training objective with noise term.}
+
+\section{Benchmark protocol}
+\todo{Pre-registered protocol (docs/methods.md Sec.~6); data sets; splits; seeds. Fidelity checks: RSR and FSR reproduce the published RMSEs of Ref.~\cite{huang2025fsr} (scripts/reproduce\_fsr.py).}
+
+\section{Results}
+\subsection{Estimators}
+\todo{Fig.~error\_vs\_shots (all methods), table of shots to target with seed spread.}
+\subsection{Error model}
+\todo{Fig.~predicted\_vs\_measured.}
+\subsection{Learned transforms}
+\todo{Kill-test figure; learned phases; regime map vs $N/M$.}
+\subsection{Hardware}
+\todo{Experiments A and B from notebooks/qpu\_execution.ipynb; backend, date, job IDs in the data availability statement.}
+
+\section{Discussion and limitations}
+\todo{Solver not simulated; amplitude encoding stand-in; PODR with ideal encoding is its best case; first-order cavity generator.}
+
+\begin{acknowledgments}
+\todo{HPC facility; IBM Quantum access. AI-assistance statement required by arXiv policy, e.g.: ``Generative AI tools were used to assist with code development and editing; the author verified all code, derivations, results and references and takes full responsibility for the content.''}
+\end{acknowledgments}
+
+\section*{Data and code availability}
+\todo{GitHub URL, release tag, Zenodo DOI, QPU job IDs.}
+
+\bibliography{refs}
+\end{document}

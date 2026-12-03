@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aiqt-readout"
+version = "0.1.0"
+description = "Learned-transform (AIQT) readout for quantum PDE solvers, benchmarked against RSR, FSR and PODR under equal shot budgets."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "Aditya Kumar"}]
+requires-python = ">=3.10"
+keywords = ["quantum computing", "readout", "quantum PDE solver", "quantum Fourier transform", "AIQT", "CFD"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: Apache Software License",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Intended Audience :: Science/Research",
+]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "torch>=2.2",
+  "pyyaml>=6.0",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+qpu = ["qiskit>=2.0", "qiskit-ibm-runtime>=0.40", "qiskit-aer>=0.17", "jupyter", "nbclient", "ipykernel"]
+dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "pre-commit", "nbformat", "nbclient", "ipykernel"]
+
+[project.scripts]
+aiqtr = "aiqt_readout.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Sumitchongder/aiqt-readout"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["qiskit: needs qiskit (pip install .[qpu])", "slow: longer tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY"]
+ignore = ["E501", "B905"]

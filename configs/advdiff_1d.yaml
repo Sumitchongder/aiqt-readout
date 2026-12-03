@@ -1,0 +1,33 @@
+# Smooth control problem: periodic advection-diffusion of two Gaussian pulses, N = 256.
+name: advdiff_1d
+output_dir: results
+cache_dir: data
+dataset:
+  pde: advection_diffusion_1d
+  grid_qubits: [8]
+  counts: {train: 120, val: 30, test: 40, test_extrap: 30}
+  ranges:
+    nu: [0.0002, 0.002, log]
+    velocity: [0.5, 1.5, lin]
+    t: [0.0, 0.5, lin]
+  extrap_ranges:
+    t: [0.5, 1.0, lin]
+  fixed: {n_fine: 4096}
+  seed: 0
+bench:
+  shots: [316, 1000, 3162, 10000, 31623, 100000, 316228, 1000000, 3162278, 10000000]
+  repeats: 20
+  targets: [0.05, 0.02, 0.01, 0.005]
+  primary_target: 0.01
+  kill_threshold: 1.5
+  kill_candidate: AIQT-R(pair+ext)
+  kill_baselines: [FSR-paper, FSR-paper-lstsq, FSR-diff]
+  methods:
+    - {label: RSR, kind: rsr, hyper: [0]}
+    - {label: FSR-paper, kind: fsr, estimator: paper, hyper: [4, 8, 16, 32, 64]}
+    - {label: FSR-paper-lstsq, kind: fsr, estimator: paper, reconstruction: lstsq, hyper: [4, 8, 16, 32, 64]}
+    - {label: FSR-diff, kind: fsr, estimator: difference, hyper: [4, 8, 16, 32, 64]}
+    - {label: AIQT-R(pair+ext), kind: aiqt, tier: pair, extend: true, hyper: [4, 8, 16, 32, 64],
+       train: {steps: 400, restarts: 8, shots_ref: 100000}}
+    - {label: PODR, kind: podr, hyper: [4, 8, 16, 32, 64]}
+extra: {example_shots: 10000}
