@@ -74,3 +74,17 @@ def test_gradients_flow():
     loss = apply_aiqt(torch.ones(1, 8, dtype=torch.complex128), n, "pair", p).abs()[0, :2].sum()
     loss.backward()
     assert p.grad is not None and torch.isfinite(p.grad).all()
+
+
+def test_mirror_extension_gives_dct2():
+    from scipy.fft import dct
+
+    from aiqt_readout.transforms import mirror_extend, mirror_extension_matrix, mirror_phase
+
+    n = 4
+    f = np.random.default_rng(4).normal(size=2**n)
+    c = mirror_phase(n + 1) * (aiqt_unitary(n + 1, "global", qft_params(n + 1, "global")) @ mirror_extend(f))
+    assert np.allclose(c.imag, 0, atol=1e-12)
+    assert np.allclose(c.real[: 2**n], dct(f, type=2) / (2 * np.sqrt(2**n)), atol=1e-12)
+    e = mirror_extension_matrix(2**n)
+    assert np.allclose(e.T @ e, np.eye(2**n))

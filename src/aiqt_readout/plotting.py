@@ -196,7 +196,7 @@ def all_figures(run_dir: Path) -> list[Path]:
     for f in sorted((run_dir / "params").glob("*.npz")):
         z = np.load(f)
         p = z["p0"]
-        nn = (n or 0) + (1 if "ext" in f.name else 0)
+        nn = (n or 0) + (1 if ("ext" in f.name or "mirror" in f.name) else 0)
         for cand in (nn, nn + 1, nn - 1):
             if cand > 1 and p.size in (cand * (cand - 1) // 2, cand * (cand - 1) // 2 + cand):
                 phase_multipliers(p, cand, fig_dir / f"phases_{f.stem}", f.stem)

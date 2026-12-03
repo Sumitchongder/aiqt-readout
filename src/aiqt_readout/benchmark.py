@@ -39,7 +39,7 @@ class MethodSpec:
     estimator: str = "difference"
     tier: str = "pair"
     reconstruction: str | None = None  # FSR only: "paper" (Eq. 4) | "lstsq"
-    extend: bool = False
+    extend: bool | str = False  # False/"none", True/"even" (FSR), "mirror" (DCT-II); FSR uses "even" unless "mirror"
     hyper: list[int] = field(default_factory=lambda: [4, 8, 16, 32])
     train: dict = field(default_factory=dict)
 
@@ -62,7 +62,8 @@ def _build(spec: MethodSpec, h: int, dims: list[int], data: dict, param_dir: Pat
     if spec.kind == "rsr":
         return RSR()
     if spec.kind == "fsr":
-        return FSR(dims, m_keep, spec.estimator, reconstruction=spec.reconstruction)
+        ext = "mirror" if spec.extend == "mirror" else "even"
+        return FSR(dims, m_keep, spec.estimator, reconstruction=spec.reconstruction, extension=ext)
     if spec.kind == "podr":
         return PODR(h).fit(data["train"])
     if spec.kind == "aiqt":

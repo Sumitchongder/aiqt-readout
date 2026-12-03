@@ -41,7 +41,7 @@ log = logging.getLogger(__name__)
 @dataclass
 class TrainConfig:
     tier: str = "pair"
-    extend: bool = False
+    extend: bool | str = False  # "none" | "even" | "mirror" (bools accepted)
     steps: int = 400
     lr: float = 0.05
     restarts: int = 4

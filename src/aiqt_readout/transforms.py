@@ -245,3 +245,64 @@ def even_extend(psi: np.ndarray | torch.Tensor):
 def even_extension_matrix(nn: int) -> np.ndarray:
     """Real ``(2N, N)`` isometry implementing :func:`even_extend`."""
     return even_extend(np.eye(nn)).T.copy()
+
+
+# ---------------------------------------------------------------------------
+# mirror extension (DCT-II type; this work)
+# ---------------------------------------------------------------------------
+EXTENSIONS = ("none", "even", "mirror")
+
+
+def mirror_extend(psi: np.ndarray | torch.Tensor):
+    """Mirror extension ``g = [psi_0..psi_{N-1}, psi_{N-1}..psi_0] / sqrt(2)``.
+
+    Circuit: ancilla Hadamard and a CNOT fan-out (``x -> N-1-x``), i.e. FSR's
+    even extension *without* the controlled incrementer. Unlike the even
+    extension it needs no condition ``f(0) = f(L)``: the extended sequence is
+    continuous for any ``f``. After the QFT the coefficients are a DCT-II up to
+    the known linear phase :func:`mirror_phase`.
+    """
+    is_np = isinstance(psi, np.ndarray)
+    t = torch.as_tensor(psi)
+    single = t.ndim == 1
+    if single:
+        t = t[None, :]
+    g = torch.cat([t, torch.flip(t, dims=[1])], dim=1) / math.sqrt(2.0)
+    if single:
+        g = g[0]
+    return g.numpy() if is_np else g
+
+
+def mirror_extension_matrix(nn: int) -> np.ndarray:
+    """Real ``(2N, N)`` isometry implementing :func:`mirror_extend`."""
+    return mirror_extend(np.eye(nn)).T.copy()
+
+
+def extension_matrix(kind: str, nn: int) -> np.ndarray:
+    if kind == "even":
+        return even_extension_matrix(nn)
+    if kind == "mirror":
+        return mirror_extension_matrix(nn)
+    raise ValueError(f"unknown extension {kind!r}; expected one of {EXTENSIONS}")
+
+
+def mirror_phase(n_ext: int) -> np.ndarray:
+    """``exp(i pi k / 2**n_ext)`` for output index ``k``; makes mirror-extended QFT coefficients real.
+
+    The phase is linear in ``k``, so it is a product of single-qubit phase
+    gates ``P(pi 2**q / 2**n_ext)`` on output qubit ``q`` (applied after the
+    transform).
+    """
+    k = np.arange(2**n_ext)
+    return np.exp(1j * np.pi * k / 2**n_ext)
+
+
+def normalize_extension(extend) -> str:
+    """Accept ``False/True`` (legacy) or ``"none"/"even"/"mirror"``."""
+    if extend is True:
+        return "even"
+    if extend is False or extend is None:
+        return "none"
+    if extend in EXTENSIONS:
+        return extend
+    raise ValueError(f"unknown extension {extend!r}; expected bool or one of {EXTENSIONS}")

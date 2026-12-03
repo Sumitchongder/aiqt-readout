@@ -27,7 +27,9 @@ bit reversal (swaps)
 
 **Lemma (flat magnitudes).** Without the `RY` layer every AIQT is a complex Hadamard matrix: `|U_kx| = N^-1/2` for all `k, x`. *Proof:* each `H` maps a basis state to an equal-magnitude superposition on its qubit, the controlled phases are diagonal and unimodular, and swaps permute. Hence no AIQT row can be spatially localised; for features whose position varies across the data set (a moving shock), the family cannot do better than a delocalised basis such as Fourier. This is the structural reason behind the week-5 pilot result. [`test_flat_magnitude_without_local_layer`]
 
-**Even extension** (FSR step 1). One ancilla becomes the MSB; `g_i = psi_i` (`i < N`), `g_{N+i} = psi_{(N-i) mod N}`, divided by `sqrt 2`. Its DFT is real. Circuit: `H(a)`, CNOT fan-out from `a`, `a`-controlled incrementer. [`test_even_extension_*`]
+**Even extension** (FSR step 1). One ancilla becomes the MSB; `g_i = psi_i` (`i < N`), `g_{N+i} = psi_{(N-i) mod N}`, divided by `sqrt 2`. Its DFT is real. Circuit: `H(a)`, CNOT fan-out from `a`, `a`-controlled incrementer. It assumes `f(0) = f(L)` (periodic or homogeneous Dirichlet data): otherwise the extended sequence `..., f_{N-1}, f_0, f_{N-1}, ...` has a one-point spike at `i = N`, which no low-frequency block can represent. [`test_even_extension_*`]
+
+**Mirror extension** (this work). `g_i = psi_i`, `g_{2N-1-i} = psi_i`, divided by `sqrt 2`. Circuit: `H(a)` and the CNOT fan-out only (`x -> N-1-x`), i.e. FSR's extension **without the controlled incrementer**. The sequence is continuous for any `f`. After the QFT the coefficients are `c_k = e^{-i pi k / 2N} * DCT-II(f)_k / (2 sqrt N)`; the phase is linear in `k`, so single-qubit phase gates `P(pi 2^q / 2N)` on each output qubit `q` make them exactly real (a quantum DCT-II, cf. Klappenecker and Rötteler for quantum cosine transforms). Real coefficients mean one shift circuit, as for FSR. [`test_mirror_extension_gives_dct2`, `test_mirror_fsr_full_block_is_exact_and_beats_even_on_nonperiodic`, `test_mirror_transform_block_and_shift`]
 
 ## 3. Block readout (FSR and AIQT-R)
 
@@ -80,7 +82,8 @@ The second (noise-aware) term is the Neyman-allocated shot noise at a reference 
 1. Hyper-parameters (block size `M`, POD modes) are chosen **per shot budget on the validation split**.
 2. Test and extrapolation splits are evaluated with fresh seeds (`repeats` readouts per snapshot).
 3. `S(eps)` is interpolated on the monotone envelope of the mean error (log-log).
-4. **Kill test:** `ratio = min_FSR S(eps) / S_AIQT-R(eps)` on the Burgers test split at `eps = 0.02`; pass iff `ratio >= 1.5`. The FSR set includes the paper estimator, the paper estimator with least-squares reconstruction, and the two-outcome estimator, so the test isolates the transform.
+4. **Seeding:** each method's random draws depend on its position in the config's method list. New methods are appended at the end so that earlier results reproduce bit for bit.
+5. **Kill test:** `ratio = min_FSR S(eps) / S_AIQT-R(eps)` on the Burgers test split at `eps = 0.02`; pass iff `ratio >= 1.5`. The FSR set includes the paper estimator, the paper estimator with least-squares reconstruction, and the two-outcome estimator, so the test isolates the transform.
 
 ## 7. Resource accounting
 
@@ -89,6 +92,7 @@ The second (noise-aware) term is the Neyman-allocated shot noise at a reference 
 | RSR | 1 | no | none |
 | FSR-paper | 2 (magnitude + shift) | yes (shift) | none |
 | FSR-diff | 1 (shift) | yes | none |
+| FSR-mirror | 1 (shift); extension without the controlled incrementer | yes | none |
 | AIQT-R | 1 (real) or 2 (complex) | yes | training on snapshots |
 | PODR | `n_b` Hadamard tests | yes | SVD + MPS encoding |
 

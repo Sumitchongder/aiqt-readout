@@ -71,3 +71,21 @@ def test_qft_point_aiqt_with_extension_equals_fsr(burgers_small):
     assert not a.complex_mode
     for s in (1000, 100000):
         assert np.allclose(a.readout(f, s, np.random.default_rng(1)).f_hat, b.readout(f, s, np.random.default_rng(1)).f_hat)
+
+
+def test_mirror_fsr_full_block_is_exact_and_beats_even_on_nonperiodic():
+    x = (np.arange(32) + 0.5) / 32
+    f = 0.2 + x + 0.3 * x**2  # f(0) != f(L): violates FSR's even-extension assumption
+    full = FSR([5], [32], "difference", extension="mirror")
+    assert not full.complex_mode and full.truncation_error(f) < 1e-3
+    mirror = FSR([5], [8], "difference", extension="mirror")
+    even = FSR([5], [8], "difference")
+    assert mirror.truncation_error(f) < 0.2 * even.truncation_error(f)
+
+
+def test_aiqt_mirror_at_qft_point_equals_fsr_mirror(burgers_small):
+    f = burgers_small["test"][0]
+    a = AIQTReadout([5], [8], "global", None, extend="mirror")
+    b = FSR([5], [8], "difference", extension="mirror")
+    assert not a.complex_mode
+    assert np.allclose(a.readout(f, 5000, np.random.default_rng(3)).f_hat, b.readout(f, 5000, np.random.default_rng(3)).f_hat)

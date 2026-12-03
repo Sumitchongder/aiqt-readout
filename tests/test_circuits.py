@@ -42,3 +42,21 @@ def test_transform_block_and_shift_postprocessing():
         counts = {format(i, "05b"): int(round(1e9 * q)) for i, q in enumerate(probs) if q > 0}
         p0, p1, _ = shift_probabilities(counts, 4, 4)
         assert np.allclose(difference_estimate(p0, p1), part, atol=1e-6)
+
+
+def test_mirror_transform_block_and_shift():
+    rng = np.random.default_rng(5)
+    f = np.linspace(0.3, 1.4, 8) + 0.05 * rng.normal(size=8)
+    psi = f / np.linalg.norm(f)
+    p = rng.uniform(0, 1.5, n_params(4, "pair"))
+    sv = Statevector.from_instruction(transform_block(psi, "pair", p, "mirror")).data
+    assert np.allclose(sv, transformed_state(f, [3], "pair", p, "mirror"), atol=1e-10)
+    m = AIQTReadout([3], [4], "global", None, extend="mirror")
+    c = m.coefficients(f)
+    assert np.allclose(c.imag, 0, atol=1e-12)
+    qc = shift_circuit(psi, "global", m.t.params[0], "mirror", 4)
+    qc.remove_final_measurements()
+    probs = Statevector.from_instruction(qc).probabilities()
+    counts = {format(i, "05b"): int(round(1e9 * q)) for i, q in enumerate(probs) if q > 0}
+    p0, p1, _ = shift_probabilities(counts, 4, 4)
+    assert np.allclose(difference_estimate(p0, p1), c.real, atol=1e-6)

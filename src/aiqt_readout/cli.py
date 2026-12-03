@@ -101,10 +101,50 @@ def cmd_report(cfg: ExperimentConfig, args) -> str:
         for lab, d in res["shots_to_target"].items():
             lines.append(f"| {lab} | " + " | ".join(_fmt(d[split][str(t)]) for t in targets) + " |")
         lines.append("")
+    lines += _learned_table(cfg)
     text = "\n".join(lines)
     (cfg.run_dir / "REPORT.md").write_text(text)
     print(text)
     return text
+
+
+def _learned_table(cfg: ExperimentConfig) -> list[str]:
+    """Where did training land? Distance of each learned transform from the QFT and Hadamard points."""
+    rows = []
+    for spec in cfg.bench.methods:
+        if spec.kind != "aiqt":
+            continue
+        for h in spec.hyper:
+            f = cfg.run_dir / "params" / f"{spec.label}_M{h}.npz"
+            if not f.exists():
+                continue
+            z = np.load(f)
+            ps = [z[k] for k in sorted(z.files) if k.startswith("p") and k[1:].isdigit()]
+            d_qft = d_had = 0.0
+            for p in ps:
+                if spec.tier == "global":
+                    d_qft = max(d_qft, abs(p[0] - 2 * math.pi) / (2 * math.pi))
+                    d_had = max(d_had, abs(p[0]) / (2 * math.pi))
+                else:
+                    k = len(p) if spec.tier != "pair_local" else int(round((-1 + math.sqrt(1 + 8 * len(p))) / 2)) * (int(round((-1 + math.sqrt(1 + 8 * len(p))) / 2)) - 1) // 2
+                    loc = np.abs(p[k:]).max() if len(p) > k else 0.0
+                    d_qft = max(d_qft, float(np.abs(p[:k] - 1).max()), float(loc))
+                    d_had = max(d_had, float(np.abs(p[:k]).max()), float(loc))
+            near = "QFT" if d_qft < 1e-3 else ("Hadamard" if d_had < 1e-3 else "other")
+            rows.append(f"| {spec.label} | {h} | {d_qft:.3g} | {d_had:.3g} | {near} | {float(z['val_loss']):.3e} |")
+    if not rows:
+        return []
+    return [
+        "",
+        "## Learned transforms",
+        "",
+        "Max deviation of the learned multipliers from the QFT point (all 1; global: theta/2pi = 1) and from the Hadamard point (all 0).",
+        "",
+        "| method | M | dev. from QFT | dev. from Hadamard | lands at | val loss |",
+        "| --- | --- | --- | --- | --- | --- |",
+        *rows,
+        "",
+    ]
 
 
 def cmd_figures(cfg: ExperimentConfig, args) -> None:

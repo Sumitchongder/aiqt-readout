@@ -45,7 +45,9 @@ import torch
 from .transforms import (
     apply_aiqt,
     block_rows,
-    even_extension_matrix,
+    extension_matrix,
+    mirror_phase,
+    normalize_extension,
     qft_params,
 )
 
@@ -111,12 +113,15 @@ def _kron_all(mats: list[np.ndarray]) -> np.ndarray:
 
 
 class BlockTransform:
-    """Separable transform ``U = U_1 x ... x U_d`` with optional even extension.
+    """Separable transform ``U = U_1 x ... x U_d`` with optional extension.
 
     ``dims`` lists qubits per dimension, slowest-varying first (2D: ``[ny, nx]``
     for row-major arrays indexed ``[y, x]``). ``m_keep`` lists the block size
-    per dimension (powers of two). ``block_matrix()`` returns the complex
-    ``(prod m_keep, prod 2**dims)`` matrix ``A = P_B U E`` mapping the
+    per dimension (powers of two). ``extend`` is ``"none"``, ``"even"`` (FSR,
+    needs ``f(0) = f(L)``) or ``"mirror"`` (DCT-II type, no condition; adds the
+    fixed output phase :func:`mirror_phase`); ``True``/``False`` mean
+    ``"even"``/``"none"``. ``block_matrix()`` returns the complex
+    ``(prod m_keep, prod 2**dims)`` matrix ``A = P_B D U E`` mapping the
     *un-extended* normalised state to its block coefficients.
     """
 
@@ -126,13 +131,14 @@ class BlockTransform:
         tier: str,
         params: list[np.ndarray] | None,
         m_keep: list[int],
-        extend: bool,
+        extend,
     ) -> None:
         self.dims = list(dims)
         self.tier = tier
-        self.extend = extend
+        self.extension = normalize_extension(extend)
+        self.extend = self.extension != "none"
         self.m_keep = list(m_keep)
-        self.n_ext = [d + int(extend) for d in self.dims]
+        self.n_ext = [d + int(self.extend) for d in self.dims]
         if params is None:
             params = [qft_params(n, tier) for n in self.n_ext]
         self.params = [np.asarray(p, dtype=float) for p in params]
@@ -152,9 +158,12 @@ class BlockTransform:
         """``(m_keep, 2**dims[axis])`` complex torch matrix for one dimension."""
         n = self.n_ext[axis]
         p = self.params[axis] if params is None else params
-        rows = block_rows(n, self.tier, p, self.m_keep[axis])
+        m = self.m_keep[axis]
+        rows = block_rows(n, self.tier, p, m)
+        if self.extension == "mirror":
+            rows = rows * torch.as_tensor(mirror_phase(n)[:m], dtype=rows.dtype)[:, None]
         if self.extend:
-            e = torch.as_tensor(even_extension_matrix(2 ** self.dims[axis]), dtype=rows.dtype)
+            e = torch.as_tensor(extension_matrix(self.extension, 2 ** self.dims[axis]), dtype=rows.dtype)
             rows = rows @ e
         return rows
 
@@ -312,13 +321,19 @@ class _BlockReadout(ReadoutMethod):
 
 
 class FSR(_BlockReadout):
-    """Fourier-space readout (Huang et al., arXiv:2507.20599): even extension + QFT.
+    """Fourier-space readout (Huang et al., arXiv:2507.20599): extension + QFT.
 
-    ``reconstruction="paper"`` uses the paper's Eq. (4) on the grid points
-    ``x_j = j L / N``: ``psi_j = N^-1/2 (c_0 + 2 sum_{k>=1} c_k cos(pi k j / N))``
-    (per dimension, tensor product in 2D). ``reconstruction="lstsq"`` uses the
-    Tikhonov least-squares inverse of the block matrix instead. The two differ
-    only at ``x = 0``, where the even extension places two amplitudes.
+    ``extension="even"`` is the published method (assumes ``f(0) = f(L)``).
+    ``extension="mirror"`` is the DCT-II variant introduced here: CNOT fan-out
+    only (no controlled incrementer), no endpoint condition, plus fixed
+    single-qubit output phases that make the coefficients real.
+
+    ``reconstruction="paper"`` (even extension only) uses the paper's Eq. (4)
+    on the grid points ``x_j = j L / N``:
+    ``psi_j = N^-1/2 (c_0 + 2 sum_{k>=1} c_k cos(pi k j / N))`` (per dimension,
+    tensor product in 2D). ``reconstruction="lstsq"`` uses the Tikhonov
+    least-squares inverse of the block matrix. For the even extension the two
+    differ only at ``x = 0``, where it places two amplitudes.
     """
 
     name = "FSR"
@@ -330,11 +345,17 @@ class FSR(_BlockReadout):
         estimator: str = "paper",
         ridge: float = 1e-4,
         reconstruction: str | None = None,
+        extension: str = "even",
     ):
-        t = BlockTransform(dims, "global", None, m_keep, extend=True)
+        if extension not in ("even", "mirror"):
+            raise ValueError("FSR extension must be 'even' or 'mirror'")
+        t = BlockTransform(dims, "global", None, m_keep, extend=extension)
         super().__init__(t, estimator, ridge)
-        self.reconstruction = reconstruction or ("paper" if estimator == "paper" else "lstsq")
+        default = "paper" if (estimator == "paper" and extension == "even") else "lstsq"
+        self.reconstruction = reconstruction or default
         if self.reconstruction == "paper":
+            if extension != "even":
+                raise ValueError("Eq. (4) reconstruction is defined for the even extension only")
             mats = []
             for n, m in zip(dims, m_keep):
                 nn = 2**n
@@ -346,7 +367,7 @@ class FSR(_BlockReadout):
             self.recon = _kron_all(mats)
         elif self.reconstruction != "lstsq":
             raise ValueError(f"unknown reconstruction {self.reconstruction!r}")
-        self.name = f"FSR[{estimator},{self.reconstruction}]"
+        self.name = f"FSR[{extension},{estimator},{self.reconstruction}]"
 
 
 class AIQTReadout(_BlockReadout):
@@ -360,13 +381,14 @@ class AIQTReadout(_BlockReadout):
         m_keep: list[int],
         tier: str,
         params: list[np.ndarray] | None,
-        extend: bool = False,
+        extend=False,
         estimator: str = "difference",
         ridge: float = 1e-4,
     ):
         t = BlockTransform(dims, tier, params, m_keep, extend=extend)
         super().__init__(t, estimator, ridge)
-        self.name = f"AIQT-R[{tier}{'+ext' if extend else ''}]"
+        suffix = {"none": "", "even": "+ext", "mirror": "+mirror"}[t.extension]
+        self.name = f"AIQT-R[{tier}{suffix}]"
 
 
 class PODR(ReadoutMethod):
@@ -409,12 +431,16 @@ class PODR(ReadoutMethod):
         return float(np.linalg.norm(psi - self.basis @ (self.basis.T @ psi)))
 
 
-def transformed_state(f: np.ndarray, dims: list[int], tier: str, params, extend: bool) -> np.ndarray:
-    """Full output amplitudes ``U E psi`` (1D only; used for figures and hardware checks)."""
+def transformed_state(f: np.ndarray, dims: list[int], tier: str, params, extend) -> np.ndarray:
+    """Full output amplitudes ``D U E psi`` (1D only; used for figures and hardware checks)."""
     if len(dims) != 1:
         raise NotImplementedError("full-state helper is 1D only")
+    kind = normalize_extension(extend)
     psi, _ = _norm(f.ravel())
-    if extend:
-        psi = even_extension_matrix(psi.size) @ psi
-    n = dims[0] + int(extend)
-    return apply_aiqt(torch.as_tensor(psi, dtype=torch.complex128), n, tier, params).numpy()
+    if kind != "none":
+        psi = extension_matrix(kind, psi.size) @ psi
+    n = dims[0] + int(kind != "none")
+    out = apply_aiqt(torch.as_tensor(psi, dtype=torch.complex128), n, tier, params).numpy()
+    if kind == "mirror":
+        out = out * mirror_phase(n)
+    return out

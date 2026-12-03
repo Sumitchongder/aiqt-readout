@@ -1,0 +1,34 @@
+# 2D steady lid-driven cavity, u_x on a 64 x 64 interior grid (12 data qubits),
+# Reynolds number as the parameter (PODR's benchmark, at reduced resolution).
+# No learned AIQT here: 2D training solves a dense (2M^2)x(2M^2) system per step,
+# too slow at M = 32 (a separable training objective is future work).
+# For publication-quality fields export OpenFOAM data and use pde: external.
+name: cavity_2d_64
+output_dir: results
+cache_dir: data
+dataset:
+  pde: cavity_2d
+  grid_qubits: [6, 6]
+  counts: {train: 40, val: 10, test: 15, test_extrap: 10}
+  ranges:
+    reynolds: [100, 1000, log]
+  extrap_ranges:
+    reynolds: [1000, 1500, log]
+  fixed: {t_max: 200.0, tol: 1.0e-6}
+  seed: 0
+bench:
+  shots: [1000, 3162, 10000, 31623, 100000, 316228, 1000000, 3162278, 10000000]
+  repeats: 10
+  targets: [0.05, 0.02, 0.01]
+  primary_target: 0.02
+  kill_threshold: 1.5
+  kill_candidate: FSR-mirror        # no AIQT in this config; reports FSR-mirror vs the even-extension FSRs
+  kill_baselines: [FSR-paper, FSR-paper-lstsq, FSR-diff]
+  methods:
+    - {label: RSR, kind: rsr, hyper: [0]}
+    - {label: FSR-paper, kind: fsr, estimator: paper, hyper: [4, 8, 16, 32]}
+    - {label: FSR-paper-lstsq, kind: fsr, estimator: paper, reconstruction: lstsq, hyper: [4, 8, 16, 32]}
+    - {label: FSR-diff, kind: fsr, estimator: difference, hyper: [4, 8, 16, 32]}
+    - {label: PODR, kind: podr, hyper: [2, 4, 8, 16, 32]}
+    - {label: FSR-mirror, kind: fsr, estimator: difference, extend: mirror, hyper: [4, 8, 16, 32]}
+extra: {}

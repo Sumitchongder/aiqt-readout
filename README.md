@@ -7,7 +7,13 @@
 
 Reading a solution out of a quantum computer is a bottleneck for quantum PDE solvers. Fourier-space readout (FSR) reads it in a fixed Fourier basis, and POD readout (PODR) in a basis learned from snapshots. This repository asks whether an **adaptive interpolating quantum transform (AIQT)**, which has the QFT's gate pattern but trainable phases, can be trained offline to read the solution with fewer shots. It answers with a pre-registered kill test, an analytic shot-noise model and hardware runs on IBM Quantum.
 
-> **Status (week 1, 3 Dec 2026). Pilot kill test: FAIL.** On a reduced Burgers-shock pilot (N = 256, single seed), the best learned AIQT needs **1.01×** the shots of the best FSR variant to reach 2% error, well short of the 1.5× bar. Training returned the QFT exactly. The flat-magnitude lemma in `docs/methods.md` explains why: every AIQT is a complex Hadamard matrix, so it cannot localise a moving shock. What held up: the two-outcome (Hadamard-test) estimator needs **1.6×** fewer shots than FSR's published estimator at 2% error (2.1× on extrapolation), and the published estimator never reaches 1%. The analytic error model tracks Monte Carlo within ~1%. The baselines reproduce the FSR paper's published RMSEs. Details: [`docs/pilot_results.md`](docs/pilot_results.md). The full HPC runs (5 seeds, full sizes) decide; the pivot plan is in [`docs/research_plan.md`](docs/research_plan.md).
+> **Status (3 Dec 2026). Kill test: FAIL (full HPC run, 5 seeds: ratio 0.98–1.03; bar 1.5).** Learned AIQTs tie FSR on moving shocks; training returns the QFT. The flat-magnitude lemma in `docs/methods.md` explains why. The project has pivoted, as pre-registered, to a benchmark paper with these results:
+> * the two-outcome (Hadamard-test) estimator needs **2.2–13×** fewer shots than FSR's published estimator at 2% error (up to 36× on extrapolation);
+> * block-readout cost is **independent of grid size** (1.25e5 shots at N = 256 and N = 1024), while RSR's grows 4×;
+> * PODR wins in its home setting (cavity, 22× fewer shots than RSR) but fails to extrapolate;
+> * FSR's even extension needs `f(0) = f(L)`, which wall-bounded flows violate. A **mirror (DCT-II) extension**, added here, removes that condition and the controlled incrementer.
+>
+> Details: [`docs/hpc_results_2026-12-03.md`](docs/hpc_results_2026-12-03.md).
 
 ## What is in here
 
@@ -32,7 +38,7 @@ cd aiqt-readout
 python -m venv .venv && source .venv/bin/activate          # Python >= 3.10
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dev,qpu]"
-pytest -q                                                    # ~50 tests, ~2 min
+pytest -q                                                    # 52 tests, ~2 min
 ```
 
 ## Reproduce
@@ -43,6 +49,7 @@ aiqtr all configs/burgers_1d_killtest.yaml       # week-5 kill test (run on HPC)
 aiqtr all configs/advdiff_1d.yaml                # smooth control problem
 aiqtr all configs/burgers_1d_n10.yaml            # grid scaling, N = 1024
 aiqtr all configs/cavity_2d.yaml                 # 2D lid-driven cavity, 32 x 32
+aiqtr all configs/cavity_2d_64.yaml              # 2D lid-driven cavity, 64 x 64
 ```
 
 Each run writes `results/<name>/`: `benchmark.json`, `benchmark.csv`, `REPORT.md` (shots to reach each target error), `KILL_TEST.md`, `provenance.json` (git commit, versions, host, Slurm job) and `figures/`. Override any setting from the command line: `aiqtr all CONFIG --set bench.repeats=30 dataset.seed=3`.
@@ -55,6 +62,7 @@ Each run writes `results/<name>/`: `benchmark.json`, `benchmark.csv`, `REPORT.md
 | `FSR-paper` | even ext. + QFT | sign rule, Remark 4 of Huang et al. | Eq. (4) | no |
 | `FSR-paper-lstsq` | even ext. + QFT | sign rule | least squares | no |
 | `FSR-diff` | even ext. + QFT | two-outcome | least squares | no |
+| `FSR-mirror` | mirror ext. + QFT + output phases (DCT-II) | two-outcome | least squares | no |
 | `AIQT-R(tier[+ext])` | learned AIQT | two-outcome, Neyman split | least squares | yes |
 | `PODR` | POD modes (ideal encoding) | Hadamard test per mode | modal sum | yes |
 

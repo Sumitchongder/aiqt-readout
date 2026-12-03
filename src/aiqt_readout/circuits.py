@@ -18,7 +18,7 @@ import numpy as np
 from qiskit import QuantumCircuit, transpile
 from qiskit.circuit.library import StatePreparation
 
-from .transforms import _pairs, local_angles, phase_matrix
+from .transforms import _pairs, local_angles, normalize_extension, phase_matrix
 
 
 def aiqt_circuit(n: int, tier: str, params) -> QuantumCircuit:
@@ -63,6 +63,27 @@ def even_extension_circuit(n: int) -> QuantumCircuit:
     return qc
 
 
+def mirror_extension_circuit(n: int) -> QuantumCircuit:
+    """``|psi>|0>_a -> (|0>|psi> + |1>|rev psi>)/sqrt2``, ``(rev psi)_z = psi_{N-1-z}``.
+
+    FSR's even-extension circuit without the controlled incrementer.
+    """
+    qc = QuantumCircuit(n + 1, name="mirror_ext")
+    a = n
+    qc.h(a)
+    for q in range(n):
+        qc.cx(a, q)
+    return qc
+
+
+def mirror_phase_circuit(n_ext: int) -> QuantumCircuit:
+    """Single-qubit phases ``P(pi 2**q / 2**n_ext)``: diagonal ``exp(i pi k / 2**n_ext)``."""
+    qc = QuantumCircuit(n_ext, name="mirror_phase")
+    for q in range(n_ext):
+        qc.p(math.pi * 2**q / 2**n_ext, q)
+    return qc
+
+
 def prep_circuit(psi: np.ndarray) -> QuantumCircuit:
     """Amplitude encoding of a real normalised vector (stand-in for the PDE solver)."""
     n = int(round(math.log2(psi.size)))
@@ -71,15 +92,20 @@ def prep_circuit(psi: np.ndarray) -> QuantumCircuit:
     return qc
 
 
-def transform_block(psi: np.ndarray, tier: str, params, extend: bool) -> QuantumCircuit:
-    """``prep -> [even extension] -> U`` on ``n + extend`` qubits (no measurement)."""
+def transform_block(psi: np.ndarray, tier: str, params, extend) -> QuantumCircuit:
+    """``prep -> [extension] -> U [-> mirror phases]`` on ``n + (extension != none)`` qubits."""
+    kind = normalize_extension(extend)
     n = int(round(math.log2(psi.size)))
-    ne = n + int(extend)
+    ne = n + int(kind != "none")
     qc = QuantumCircuit(ne)
     qc.compose(prep_circuit(psi), range(n), inplace=True)
-    if extend:
+    if kind == "even":
         qc.compose(even_extension_circuit(n), range(ne), inplace=True)
+    elif kind == "mirror":
+        qc.compose(mirror_extension_circuit(n), range(ne), inplace=True)
     qc.compose(aiqt_circuit(ne, tier, params), range(ne), inplace=True)
+    if kind == "mirror":
+        qc.compose(mirror_phase_circuit(ne), range(ne), inplace=True)
     return qc
 
 

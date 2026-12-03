@@ -22,6 +22,8 @@ bench:
   kill_threshold: 1.5
   kill_candidate: AIQT-R(pair+ext)
   kill_baselines: [FSR-paper, FSR-paper-lstsq, FSR-diff]
+  # Methods are seeded by their position in this list: append new methods at the end
+  # so that earlier results stay reproducible bit for bit.
   methods:
     - {label: RSR, kind: rsr, hyper: [0]}
     - {label: FSR-paper, kind: fsr, estimator: paper, hyper: [4, 8, 16, 32, 64]}
@@ -30,4 +32,7 @@ bench:
     - {label: AIQT-R(pair+ext), kind: aiqt, tier: pair, extend: true, hyper: [4, 8, 16, 32, 64],
        train: {steps: 400, restarts: 8, shots_ref: 100000}}
     - {label: PODR, kind: podr, hyper: [4, 8, 16, 32, 64]}
+    - {label: FSR-mirror, kind: fsr, estimator: difference, extend: mirror, hyper: [4, 8, 16, 32, 64]}
+    - {label: AIQT-R(pair+mirror), kind: aiqt, tier: pair, extend: mirror, hyper: [4, 8, 16, 32, 64],
+       train: {steps: 400, restarts: 8, shots_ref: 100000}}
 extra: {example_shots: 10000}
