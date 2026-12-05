@@ -1,0 +1,21 @@
+% Standalone source of Fig. 1 (compiled to figures/fig1_circuits.pdf; the manuscript
+% includes the PDF so that arXiv does not depend on the installed quantikz version).
+\documentclass[border=2pt,varwidth=9cm]{standalone}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{tikz}
+\usetikzlibrary{quantikz}
+\providecommand{\ket}[1]{|#1\rangle}
+\begin{document}
+\centering
+{\small (a) magnitude circuit}\par\smallskip
+\begin{quantikz}[row sep=0.25cm, column sep=0.22cm]
+\lstick{$\ket{0}^{\otimes n}$} & \qwbundle{n} & \gate{U_f} & \gate[2]{E} & \gate[2]{U(\bm\theta)} & \gate[2]{D} & \meter{} \\
+\lstick{$\ket{0}$} & \qw & \qw & \qw & \qw & \qw & \meter{}
+\end{quantikz}\par\medskip
+{\small (b) shift circuit}\par\smallskip
+\begin{quantikz}[row sep=0.25cm, column sep=0.16cm]
+\lstick{$a{:}\ \ket{0}$} & \gate{H} & \octrl{1} & \ctrl{1} & \gate{S^{[s=i]}} & \gate{H} & \meter{} \\
+\lstick{$\ket{0}^{\otimes n+1}$} & \qwbundle{} & \gate{D\,U(\bm\theta)\,E\,U_f} & \gate{H^{\otimes m}_{\rm low}} & \qw & \qw & \meter{}
+\end{quantikz}
+
+\end{document}

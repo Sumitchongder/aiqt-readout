@@ -1,0 +1,21 @@
+arXiv submission metadata (paste into the arXiv form)
+
+Title:
+Reading out quantum PDE solvers at equal shot budgets: estimators, grid scaling, and the limits of learned flat transforms
+
+Authors:
+Sumit Tapas Chongder
+
+Abstract (1882 characters; arXiv limit 1920):
+Quantum solvers for partial differential equations leave the solution in the amplitudes of a quantum state, and reading it out can cost more measurements than the solver saves. We compare real-space readout (RSR), Fourier-space readout (FSR), proper-orthogonal-decomposition readout (PODR) and learned adaptive interpolating quantum transforms (AIQTs) under one protocol that counts every shot and selects all hyper-parameters on validation data. (i) The sign decision limits FSR: with the same circuits and shots, the difference-based sign criterion of the FSR2 variant needs 4.6 and 8.6 times fewer shots than FSR's original rule for 2% error on Burgers shocks and advection-diffusion (one seed). Using the same difference as the full estimate, a Hadamard-test estimator, needs about 1.4 times more shots than FSR2's criterion but only one circuit, and a closed-form model reproduces its simulated errors with a median deviation of 0.7%. (ii) On test data from the training distribution, the shots that block readout needs do not grow with the grid size from N=256 to 4096, whereas RSR needs 19.7 times more at N=4096; for sharper shocks outside the training range, RSR is cheaper at N=256. (iii) Learned AIQTs did not improve on Fourier readout (pre-registered shot ratio 1.00, range 0.98-1.03). AIQTs without single-qubit rotations are complex Hadamard matrices and cannot localize features, and training with FSR's extension returns the quantum Fourier transform. (iv) A mirror (DCT-II) extension removes FSR's equal-endpoint condition and needs three to five times fewer two-qubit gates for three and four data qubits on IBM hardware. On two IBM Heron processors, FSR's original rule returns approximately the negated field; FSR2's criterion avoids this, and the Hadamard-test estimate is mainly shrunk, so rescaling it to the known norm gives the lowest Fourier-space errors.
+
+Comments:
+10 pages, 9 figures, 4 tables. Code, data and every hardware shot: https://github.com/Sumitchongder/aiqt-readout
+
+Primary category: quant-ph
+Cross-lists (optional): physics.comp-ph, physics.flu-dyn
+
+Licence: your choice; CC BY 4.0 is the most open and is accepted by IOP journals.
+
+Source upload: the zip aiqt-readout-arxiv-source.zip (main.tex, main.bbl, numbers.tex,
+tab_*.tex, figures/*.pdf). Compiles with pdfLaTeX + revtex4-2; no BibTeX run needed (main.bbl included).

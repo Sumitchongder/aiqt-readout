@@ -1,0 +1,38 @@
+# Supplementary run: sign criterion of Huang et al. arXiv:2511.20017 App. A ("hybrid")
+# against the two-outcome estimator, same data set and protocol.
+# Week-5 kill test (pre-registered): Burgers shock, N = 256.
+# PASS iff the learned transform needs >= 1.5x fewer shots than the best FSR
+# variant to reach relative L2 error 2e-2 on the interpolation test split.
+name: burgers_1d_fsr2
+output_dir: results
+cache_dir: data
+notes: >
+  Decision rule fixed on 2026-12-03 before the full run. Hyper-parameters
+  (block size M / POD modes) are selected per shot budget on the val split.
+dataset:
+  pde: burgers_1d
+  grid_qubits: [8]
+  counts: {train: 2, val: 30, test: 40, test_extrap: 30}
+  ranges:
+    nu: [0.002, 0.01, log]
+    amplitude: [0.3, 0.6, lin]
+    t: [0.3, 0.8, lin]
+  extrap_ranges:
+    nu: [0.001, 0.002, log]     # sharper shocks than anything seen in training
+  fixed: {n_fine: 2048, mean: 1.0}
+  seed: 0
+bench:
+  shots: [316, 1000, 3162, 10000, 31623, 100000, 316228, 1000000, 3162278, 10000000]
+  repeats: 20
+  targets: [0.05, 0.02, 0.01, 0.005]
+  primary_target: 0.02
+  kill_threshold: 1.5
+  kill_candidate: FSR-hybrid
+  kill_baselines: [FSR-diff]
+  # Methods are seeded by their position in this list: append new methods at the end
+  # so that earlier results stay reproducible bit for bit.
+  methods:
+    - {label: FSR-diff, kind: fsr, estimator: difference, hyper: [4, 8, 16, 32, 64]}
+    - {label: FSR-hybrid, kind: fsr, estimator: hybrid, reconstruction: lstsq, hyper: [4, 8, 16, 32, 64]}
+    - {label: FSR-paper, kind: fsr, estimator: paper, hyper: [4, 8, 16, 32, 64]}
+extra: {example_shots: 10000}

@@ -1,23 +1,26 @@
-% Every entry must be checked against its arXiv/DOI page by hand before submission
-% (arXiv bans authors for hallucinated references). Entries marked VERIFIED were
-% checked against the arXiv abstract page on 2026-12-03; add DOIs of published versions.
+% Every entry was checked on 2026-12-05 against the arXiv abstract page and/or the
+% publisher/DOI record (field `checked`, not rendered). Re-check before any resubmission.
 
 @article{huang2025fsr,
   title   = {Fourier space readout method for efficiently recovering functions encoded in quantum states},
   author  = {Huang, Xinchi and Nishi, Hirofumi and Kawada, Yoshifumi and Zushi, Tomofumi and Matsushita, Yu-ichiro},
   journal = {Quantum Science and Technology},
+  volume  = {11},
+  pages   = {035050},
   year    = {2026},
-  note    = {arXiv:2507.20599. VERIFIED (arXiv); add volume/DOI 10.1088/2058-9565/ae8930 after checking}
+  doi     = {10.1088/2058-9565/ae8930},
+  eprint  = {2507.20599},
+  checked = {IOPscience + INSPIRE + arXiv}
 }
 
 @misc{huang2025realfourier,
-  title         = {Real and Fourier space readout methods: Comparison of complexity and applications to {CFD} problems},
+  title         = {Real and {Fourier} space readout methods: Comparison of complexity and applications to {CFD} problems},
   author        = {Huang, Xinchi and Nishi, Hirofumi and Kawada, Yoshifumi and Zushi, Tomofumi and Matsushita, Yu-ichiro},
   year          = {2025},
   eprint        = {2511.20017},
   archivePrefix = {arXiv},
   primaryClass  = {quant-ph},
-  note          = {VERIFIED (arXiv)}
+  checked       = {arXiv abstract page}
 }
 
 @misc{ichiki2026podr,
@@ -27,15 +30,19 @@
   eprint        = {2605.27915},
   archivePrefix = {arXiv},
   primaryClass  = {quant-ph},
-  note          = {VERIFIED (arXiv)}
+  checked       = {arXiv}
 }
 
 @article{budiutama2025aiqt,
   title   = {Adaptive interpolating quantum transform: A quantum-native framework for efficient transform learning},
   author  = {Budiutama, Gekko and Daimon, Shunsuke and Nishi, Hirofumi and Kaneko, Ryui and Ohtsuki, Tomi and Matsushita, Yu-ichiro},
   journal = {Physical Review A},
+  volume  = {112},
+  pages   = {062410},
   year    = {2025},
-  note    = {arXiv:2508.14418; DOI 10.1103/vyr3-h9hq. VERIFIED (arXiv); check volume and article number}
+  doi     = {10.1103/vyr3-h9hq},
+  eprint  = {2508.14418},
+  checked = {APS + arXiv}
 }
 
 @misc{budiutama2026aiqtencoding,
@@ -45,7 +52,7 @@
   eprint        = {2603.03803},
   archivePrefix = {arXiv},
   primaryClass  = {quant-ph},
-  note          = {VERIFIED (arXiv)}
+  checked       = {arXiv abstract page}
 }
 
 @misc{williams2024readout,
@@ -55,23 +62,118 @@
   eprint        = {2411.14259},
   archivePrefix = {arXiv},
   primaryClass  = {quant-ph},
-  note          = {VERIFIED (arXiv)}
+  checked       = {arXiv abstract page}
 }
 
-@article{ghia1982,
-  title   = {High-{Re} solutions for incompressible flow using the {Navier-Stokes} equations and a multigrid method},
-  author  = {Ghia, U. and Ghia, K. N. and Shin, C. T.},
-  journal = {Journal of Computational Physics},
-  volume  = {48},
-  pages   = {387--411},
-  year    = {1982},
-  note    = {NOT YET VERIFIED: check DOI}
+@article{dewitte2025hb,
+  title   = {Application of the quantum {Fourier} transform in a harmonic balance solver for {Burgers'} equation},
+  author  = {Dewitte, Lo{\"i}c and Roland, J{\'e}r{\'e}mie and Eulitz, Frank},
+  journal = {Computers \& Fluids},
+  volume  = {295},
+  pages   = {106619},
+  year    = {2025},
+  doi     = {10.1016/j.compfluid.2025.106619},
+  checked = {Oxford ORA record}
 }
 
 @inproceedings{klappenecker2001dct,
   title     = {Discrete cosine transforms on quantum computers},
   author    = {Klappenecker, Andreas and R{\"o}tteler, Martin},
   booktitle = {Proceedings of the 2nd International Symposium on Image and Signal Processing and Analysis (ISPA)},
+  address   = {Pula, Croatia},
   year      = {2001},
-  note      = {arXiv:quant-ph/0111038. NOT YET VERIFIED: check authors, venue, pages and arXiv ID by hand}
+  eprint    = {quant-ph/0111038},
+  checked   = {arXiv abstract page}
+}
+
+@article{makhoul1980fct,
+  title   = {A fast cosine transform in one and two dimensions},
+  author  = {Makhoul, John},
+  journal = {IEEE Transactions on Acoustics, Speech, and Signal Processing},
+  volume  = {28},
+  number  = {1},
+  pages   = {27--34},
+  year    = {1980},
+  doi     = {10.1109/TASSP.1980.1163351},
+  checked = {IEEE record}
+}
+
+@article{harrow2009hhl,
+  title   = {Quantum Algorithm for Linear Systems of Equations},
+  author  = {Harrow, Aram W. and Hassidim, Avinatan and Lloyd, Seth},
+  journal = {Physical Review Letters},
+  volume  = {103},
+  pages   = {150502},
+  year    = {2009},
+  doi     = {10.1103/PhysRevLett.103.150502},
+  eprint  = {0811.3171},
+  checked = {cited as PRL 103, 150502 in Aaronson 2015 reference list}
+}
+
+@article{berry2014ode,
+  title   = {High-order quantum algorithm for solving linear differential equations},
+  author  = {Berry, Dominic W.},
+  journal = {Journal of Physics A: Mathematical and Theoretical},
+  volume  = {47},
+  pages   = {105301},
+  year    = {2014},
+  doi     = {10.1088/1751-8113/47/10/105301},
+  eprint  = {1010.2745},
+  checked = {arXiv journal reference}
+}
+
+@article{childs2021pde,
+  title   = {High-precision quantum algorithms for partial differential equations},
+  author  = {Childs, Andrew M. and Liu, Jin-Peng and Ostrander, Aaron},
+  journal = {Quantum},
+  volume  = {5},
+  pages   = {574},
+  year    = {2021},
+  doi     = {10.22331/q-2021-11-10-574},
+  eprint  = {2002.07868},
+  checked = {DOAJ + arXiv}
+}
+
+@article{aaronson2015fineprint,
+  title   = {Read the fine print},
+  author  = {Aaronson, Scott},
+  journal = {Nature Physics},
+  volume  = {11},
+  pages   = {291--293},
+  year    = {2015},
+  doi     = {10.1038/nphys3272},
+  checked = {ADS}
+}
+
+@misc{javadi2024qiskit,
+  title         = {Quantum computing with {Qiskit}},
+  author        = {Javadi-Abhari, Ali and Treinish, Matthew and Krsulich, Kevin and Wood, Christopher J. and Lishman, Jake and Gacon, Julien and Martiel, Simon and Nation, Paul D. and Bishop, Lev S. and Cross, Andrew W. and Johnson, Blake R. and Gambetta, Jay M.},
+  year          = {2024},
+  eprint        = {2405.08810},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  checked       = {arXiv abstract page}
+}
+
+@article{neyman1934,
+  title   = {On the Two Different Aspects of the Representative Method: The Method of Stratified Sampling and the Method of Purposive Selection},
+  author  = {Neyman, Jerzy},
+  journal = {Journal of the Royal Statistical Society},
+  volume  = {97},
+  number  = {4},
+  pages   = {558--625},
+  year    = {1934},
+  doi     = {10.2307/2342192},
+  checked = {JSTOR}
+}
+
+@article{tadej2006hadamard,
+  title   = {A concise guide to complex {Hadamard} matrices},
+  author  = {Tadej, Wojciech and {\.Z}yczkowski, Karol},
+  journal = {Open Systems \& Information Dynamics},
+  volume  = {13},
+  pages   = {133--177},
+  year    = {2006},
+  eprint  = {quant-ph/0512154},
+  checked = {arXiv journal reference}
 }

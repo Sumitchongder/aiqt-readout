@@ -1,0 +1,33 @@
+# Supplementary run: sign criterion of Huang et al. arXiv:2511.20017 App. A ("hybrid")
+# against the two-outcome estimator, same data set and protocol.
+# Smooth control problem: periodic advection-diffusion of two Gaussian pulses, N = 256.
+name: advdiff_1d_fsr2
+output_dir: results
+cache_dir: data
+dataset:
+  pde: advection_diffusion_1d
+  grid_qubits: [8]
+  counts: {train: 120, val: 30, test: 40, test_extrap: 30}
+  ranges:
+    nu: [0.0002, 0.002, log]
+    velocity: [0.5, 1.5, lin]
+    t: [0.0, 0.5, lin]
+  extrap_ranges:
+    t: [0.5, 1.0, lin]
+  fixed: {n_fine: 4096}
+  seed: 0
+bench:
+  shots: [316, 1000, 3162, 10000, 31623, 100000, 316228, 1000000, 3162278, 10000000]
+  repeats: 20
+  targets: [0.05, 0.02, 0.01, 0.005]
+  primary_target: 0.01
+  kill_threshold: 1.5
+  kill_candidate: FSR-hybrid
+  kill_baselines: [FSR-diff]
+  # Methods are seeded by their position in this list: append new methods at the end
+  # so that earlier results stay reproducible bit for bit.
+  methods:
+    - {label: FSR-diff, kind: fsr, estimator: difference, hyper: [4, 8, 16, 32, 64]}
+    - {label: FSR-hybrid, kind: fsr, estimator: hybrid, reconstruction: lstsq, hyper: [4, 8, 16, 32, 64]}
+    - {label: FSR-paper, kind: fsr, estimator: paper, hyper: [4, 8, 16, 32, 64]}
+extra: {example_shots: 10000}
