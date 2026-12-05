@@ -43,14 +43,16 @@ class HWConfig:
     mode: str = "simulate"  # "simulate" | "qpu"
     backend: str | None = None  # None -> least busy (qpu mode)
     fake_backend: str = "FakeFez"  # simulate mode
-    shots: int = 100_000  # per circuit (capped by the backend's maximum)
+    shots: int = 20_000  # per circuit (capped by the backend's maximum); 30 circuits x 20k fits an Open-plan job
+    max_execution_time: int = 540  # seconds of QPU time the job may use (Open plan: 10 min per month)
+    twirl_randomizations: int = 8  # fewer randomizations = smaller payload and less overhead
     seed: int = 2026
     compaction_qubits: list[int] = field(default_factory=lambda: [4, 5, 6, 7])
     compaction_block: int = 8
     readout_qubits: list[int] = field(default_factory=lambda: [2, 3])
     readout_block: int = 4
     n_snapshots: int = 3
-    shot_grid: list[int] = field(default_factory=lambda: [1000, 3000, 10_000, 30_000, 100_000])
+    shot_grid: list[int] = field(default_factory=lambda: [1000, 3000, 10_000, 20_000])
     subsample_repeats: int = 50
     resource_qubits: list[int] = field(default_factory=lambda: [2, 3, 4])
     dynamical_decoupling: bool = True
@@ -189,23 +191,40 @@ def run(cfg: HWConfig, resume_job: str | None = None, out: Path | None = None) -
         meta.append(m)
     res_rows = [dict(n=r["n"], extension=r["extension"], circuit=r["circuit"], two_qubit=_two_qubit(c), depth=c.depth()) for r, c in zip(resources, isa_res)]
 
-    est = len(isa) * (shots * 3.0e-4 + 2.0) + 10.0
-    log.info("estimated QPU time ~%.0f s (%d circuits x %d shots; rough: 0.3 ms per shot + 2 s per circuit)", est, len(isa), shots)
+    est = len(isa) * (shots * 4.0e-4 + 3.0) + 10.0
+    log.info("estimated QPU time ~%.0f s (%d circuits x %d shots; conservative: 0.4 ms per shot + 3 s per circuit); cap %d s",
+             est, len(isa), shots, cfg.max_execution_time)
+    if cfg.mode == "qpu" and not resume_job and est > cfg.max_execution_time:
+        raise SystemExit(
+            f"Estimated {est:.0f} s exceeds the cap of {cfg.max_execution_time} s. Use fewer shots "
+            f"(e.g. --shots {int(max(1000, (cfg.max_execution_time - 10) / len(isa) - 3) / 4.0e-4) // 1000 * 1000}) "
+            "or raise --max-seconds if your plan allows longer jobs."
+        )
     if resume_job:
         job = service.job(resume_job)
     else:
         sampler = SamplerV2(mode=backend)
         if cfg.mode == "qpu":
+            sampler.options.max_execution_time = cfg.max_execution_time
             sampler.options.dynamical_decoupling.enable = cfg.dynamical_decoupling
             if cfg.dynamical_decoupling:
                 sampler.options.dynamical_decoupling.sequence_type = "XpXm"
             sampler.options.twirling.enable_gates = cfg.twirling
             sampler.options.twirling.enable_measure = cfg.twirling
+            if cfg.twirling:
+                sampler.options.twirling.num_randomizations = cfg.twirl_randomizations
         job = sampler.run(isa, shots=shots)
     job_id = job.job_id()
     (out / "job.json").write_text(json.dumps(dict(job_id=job_id, backend=backend.name, shots=shots, submitted_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())), indent=1))
     log.info("job %s submitted; waiting for results (resume later with --resume %s)", job_id, job_id)
-    result = job.result()
+    try:
+        result = job.result()
+    except Exception as exc:
+        (out / "job.json").write_text(json.dumps(dict(job_id=job_id, backend=backend.name, shots=shots, error=repr(exc)), indent=1))
+        raise SystemExit(
+            f"Job {job_id} did not complete: {exc}\nNothing was analysed. Check its status and usage on quantum.cloud.ibm.com; "
+            "if it timed out, rerun with fewer --shots."
+        ) from exc
     shot_arrays = {f"pub{i}": _bits_to_ints(r.data.meas.get_bitstrings()) for i, r in enumerate(result)}
     np.savez_compressed(out / "shots.npz", **shot_arrays)
 

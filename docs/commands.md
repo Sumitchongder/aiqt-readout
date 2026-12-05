@@ -70,12 +70,12 @@ pip install -e ".[qpu]"
 python -c "from qiskit_ibm_runtime import QiskitRuntimeService as S; S.save_account(channel='ibm_quantum_platform', token='<YOUR_API_KEY>', set_as_default=True)"
 
 python scripts\run_qpu.py --mode simulate                    # rehearsal on a noisy fake backend (free, a few minutes)
-python scripts\run_qpu.py --mode qpu                         # the real run (least-busy backend)
+python scripts\run_qpu.py --mode qpu                         # the real run (least-busy backend, 20k shots/circuit, ~5-6 min QPU)
 python scripts\run_qpu.py --mode qpu --backend ibm_fez       # or a specific backend
 python scripts\run_qpu.py --mode qpu --resume <job id>       # collect a job if the terminal was closed while waiting
 ```
 
-The notebook `notebooks/qpu_execution.ipynb` runs the same routine. Outputs go to `results/qpu/<timestamp>_<mode>/`: `REPORT_QPU.md`, `summary.json`, `raw.json` (job ID, usage, qubit layouts), `shots.npz` (every shot), `isa_circuits.qpy`, `backend_properties.json` and figures. Never commit your token.
+The script refuses to submit if its estimate exceeds `--max-seconds` (default 540 s, for the Open plan's 10 minutes per month). On a plan with more time, raise both: `--shots 100000 --max-seconds 3000`. The notebook `notebooks/qpu_execution.ipynb` runs the same routine. Outputs go to `results/qpu/<timestamp>_<mode>/`: `REPORT_QPU.md`, `summary.json`, `raw.json` (job ID, usage, qubit layouts), `shots.npz` (every shot), `isa_circuits.qpy`, `backend_properties.json` and figures. Never commit your token.
 
 ## 4. Local development
 
