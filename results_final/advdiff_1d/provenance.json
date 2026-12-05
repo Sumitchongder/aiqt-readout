@@ -1,0 +1,54 @@
+{
+  "aiqt_readout": "0.1.0",
+  "git_commit": "2357f9d18f68555361051bd383eeaec32b47ff94",
+  "git_dirty": true,
+  "python": "3.11.7",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "torch": "2.15.0+cpu",
+  "host": "cn20",
+  "platform": "Linux-4.18.0-372.9.1.el8.x86_64-x86_64-with-glibc2.28",
+  "slurm_job_id": "606162",
+  "time_utc": "2026-12-03T12:16:08Z",
+  "config": {
+    "pde": "advection_diffusion_1d",
+    "grid_qubits": [
+      8
+    ],
+    "counts": {
+      "train": 120,
+      "val": 30,
+      "test": 40,
+      "test_extrap": 30
+    },
+    "ranges": {
+      "nu": [
+        0.0002,
+        0.002,
+        "log"
+      ],
+      "velocity": [
+        0.5,
+        1.5,
+        "lin"
+      ],
+      "t": [
+        0.0,
+        0.5,
+        "lin"
+      ]
+    },
+    "extrap_ranges": {
+      "t": [
+        0.5,
+        1.0,
+        "lin"
+      ]
+    },
+    "fixed": {
+      "n_fine": 4096
+    },
+    "external_path": null,
+    "seed": 0
+  }
+}

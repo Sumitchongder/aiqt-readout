@@ -1,0 +1,46 @@
+{
+  "aiqt_readout": "0.1.0",
+  "git_commit": "2357f9d18f68555361051bd383eeaec32b47ff94",
+  "git_dirty": true,
+  "python": "3.11.7",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "torch": "2.15.0+cpu",
+  "host": "cn20",
+  "platform": "Linux-4.18.0-372.9.1.el8.x86_64-x86_64-with-glibc2.28",
+  "slurm_job_id": "606164",
+  "time_utc": "2026-12-03T12:19:45Z",
+  "config": {
+    "pde": "cavity_2d",
+    "grid_qubits": [
+      5,
+      5
+    ],
+    "counts": {
+      "train": 40,
+      "val": 10,
+      "test": 15,
+      "test_extrap": 10
+    },
+    "ranges": {
+      "reynolds": [
+        100,
+        1000,
+        "log"
+      ]
+    },
+    "extrap_ranges": {
+      "reynolds": [
+        1000,
+        1500,
+        "log"
+      ]
+    },
+    "fixed": {
+      "t_max": 120.0,
+      "tol": 1e-06
+    },
+    "external_path": null,
+    "seed": 0
+  }
+}
