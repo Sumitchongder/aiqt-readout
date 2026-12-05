@@ -50,6 +50,8 @@ The pivot paper is *"Readout for quantum PDE solvers under equal shot budgets: e
 | 3 Dec 2026 | Kill-test definition (candidate, baselines) left unchanged; mirror variants reported alongside and appended at the end of method lists | pre-registration; reproducibility |
 | 4 Dec 2026 | Mirror reruns reproduce all earlier numbers exactly; learned AIQT+mirror leaves the QFT but generalises worse | `docs/hpc_results_2026-12-03.md` §6 |
 | 5 Dec 2026 | Seed spread computed; estimator gain at 2% = 3.05 [2.19–3.72]; at N=256 RSR beats block readout at 1% -> add N=4096 grid point | §7; `configs/burgers_1d_n12.yaml` |
+| 5 Dec 2026 | N=4096 confirms grid-size independence (1.25e5/1.25e5/1.30e5 shots at N=256/1024/4096) | `docs/hpc_results_2026-12-03.md` §8 |
+| 5 Dec 2026 | QPU time no longer limited: hardware study redesigned as ONE job (all circuits back to back); estimators compared on hardware; hybrid estimator added; rehearsal shows sign rule flips signs under noise | `scripts/run_qpu.py` |
 | 3 Dec 2026 | QPU readout experiment at 3 data qubits | 4 qubits needs ~320 two-qubit gates (controlled state preparation); fake-Fez error 0.42 raw vs 0.05 norm-rescaled at 3 qubits |
 
 ## Pilot results (sandbox, 2 CPUs, reduced sizes; to be replaced by HPC runs)

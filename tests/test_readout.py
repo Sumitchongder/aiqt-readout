@@ -89,3 +89,11 @@ def test_aiqt_mirror_at_qft_point_equals_fsr_mirror(burgers_small):
     b = FSR([5], [8], "difference", extension="mirror")
     assert not a.complex_mode
     assert np.allclose(a.readout(f, 5000, np.random.default_rng(3)).f_hat, b.readout(f, 5000, np.random.default_rng(3)).f_hat)
+
+
+def test_hybrid_estimator_runs_and_converges(burgers_small):
+    f = burgers_small["test"][1]
+    m = FSR([5], [8], "hybrid", extension="mirror")
+    assert m.readout(f, 1000, np.random.default_rng(0)).cost.circuits == {"magnitude": 500, "shift_re": 500}
+    err = relative_l2(f, m.readout(f, 10**8, np.random.default_rng(1)).f_hat)
+    assert err == pytest.approx(m.truncation_error(f), abs=2e-3)

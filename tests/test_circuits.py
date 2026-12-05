@@ -60,3 +60,31 @@ def test_mirror_transform_block_and_shift():
     counts = {format(i, "05b"): int(round(1e9 * q)) for i, q in enumerate(probs) if q > 0}
     p0, p1, _ = shift_probabilities(counts, 4, 4)
     assert np.allclose(difference_estimate(p0, p1), c.real, atol=1e-6)
+
+
+@pytest.mark.parametrize("estimator", ["paper", "hybrid", "difference"])
+def test_hardware_estimators_on_noiseless_counts_match_model(estimator):
+    """The counts-based estimators used for hardware data agree with the simulation model."""
+    from aiqt_readout.circuits import magnitude_circuit
+    from aiqt_readout.hardware_experiment import _est
+    from aiqt_readout.readout import FSR
+    from aiqt_readout.transforms import qft_params
+
+    n, m = 3, 4
+    f = np.array([1.2, 1.35, 1.4, 1.3, 1.05, 0.8, 0.75, 0.9])
+    psi = f / np.linalg.norm(f)
+    p = qft_params(n + 1, "global")
+    model = FSR([n], [m], estimator, extension="mirror")
+    c = model.coefficients(f)
+
+    def probs(qc):
+        qc = qc.copy()
+        qc.remove_final_measurements()
+        return Statevector.from_instruction(qc).probabilities()
+
+    big = 10**9
+    cm = np.round(big * probs(magnitude_circuit(psi, "global", p, "mirror")))
+    cs = np.round(big * probs(shift_circuit(psi, "global", p, "mirror", m)))
+    y = _est(estimator, cm, cs, m, n + 1)
+    expected = c.real if estimator != "hybrid" else np.sign(c.real) * np.abs(c.real)
+    assert np.allclose(y, expected, atol=1e-4)

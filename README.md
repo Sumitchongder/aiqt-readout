@@ -9,7 +9,7 @@ Reading a solution out of a quantum computer is a bottleneck for quantum PDE sol
 
 > **Status (3 Dec 2026). Kill test: FAIL (full HPC run, 5 seeds: ratio 0.98–1.03; bar 1.5).** Learned AIQTs tie FSR on moving shocks; training returns the QFT. The flat-magnitude lemma in `docs/methods.md` explains why. The project has pivoted, as pre-registered, to a benchmark paper with these results:
 > * the two-outcome (Hadamard-test) estimator needs **2.2–13×** fewer shots than FSR's published estimator at 2% error (up to 36× on extrapolation);
-> * block-readout cost is **independent of grid size** (1.25e5 shots at N = 256 and N = 1024), while RSR's grows 4×;
+> * block-readout cost is **independent of grid size** (1.25e5, 1.25e5, 1.30e5 shots at N = 256, 1024, 4096), while RSR's grows ∝ N (20× more than block readout at N = 4096);
 > * PODR wins in its home setting (cavity, 22× fewer shots than RSR) but fails to extrapolate;
 > * FSR's even extension needs `f(0) = f(L)`, which wall-bounded flows violate. A **mirror (DCT-II) extension**, added here, removes that condition and the controlled incrementer.
 >
@@ -38,7 +38,7 @@ cd aiqt-readout
 python -m venv .venv && source .venv/bin/activate          # Python >= 3.10
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dev,qpu]"
-pytest -q                                                    # 52 tests, ~2 min
+pytest -q                                                    # 56 tests, ~2 min
 ```
 
 ## Reproduce
@@ -48,6 +48,7 @@ aiqtr all configs/smoke.yaml                     # 1 minute end-to-end check
 aiqtr all configs/burgers_1d_killtest.yaml       # week-5 kill test (run on HPC)
 aiqtr all configs/advdiff_1d.yaml                # smooth control problem
 aiqtr all configs/burgers_1d_n10.yaml            # grid scaling, N = 1024
+aiqtr all configs/burgers_1d_n12.yaml            # grid scaling, N = 4096 (baselines only)
 aiqtr all configs/cavity_2d.yaml                 # 2D lid-driven cavity, 32 x 32
 aiqtr all configs/cavity_2d_64.yaml              # 2D lid-driven cavity, 64 x 64
 ```
@@ -70,7 +71,7 @@ Definitions, variances and proofs are in [`docs/methods.md`](docs/methods.md).
 
 ## Hardware
 
-`notebooks/qpu_execution.ipynb` runs (A) energy-compaction circuits at 5–6 qubits and (B) full two-outcome readouts at 3 data qubits, within a 10-minute allocation. Estimated QPU time for the default settings is about 70 s. Set `MODE = "qpu"` and `CONFIRM_QPU = True` to submit.
+`python scripts/run_qpu.py --mode qpu` (or `notebooks/qpu_execution.ipynb`) submits the whole hardware study as **one Runtime job**, so all experiments run back to back on the same calibration: (A) energy compaction at 4–7 qubits, (B) RSR vs FSR-mirror read out with the published sign rule, the hybrid and the two-outcome estimators at 2–3 data qubits, with every shot stored for error-vs-shots curves, and (C) two-qubit-gate counts of the even vs mirror extension. Use `--mode simulate` first: it is free and runs the identical pipeline on a noisy fake backend.
 
 ## Conventions
 

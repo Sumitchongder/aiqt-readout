@@ -58,26 +58,29 @@ scp -r m25iqt013@hpclogin.iitj.ac.in:/scratch/data/m25iqt013/aiqt-readout/result
 
 If the setup job stops with "cannot reach pypi.org", the compute nodes have no internet: ask the HPC administrators how packages should be installed rather than installing on the login node.
 
-## 3. Run the QPU notebook (on your laptop, not on the HPC login node)
+## 3. Hardware study in one go (laptop, not the HPC login node)
 
-```bash
-cd aiqt-readout
-python -m venv .venv && source .venv/bin/activate
+All circuits are submitted as **one Runtime job** and run back to back on the same calibration.
+
+```powershell
+Set-Location "E:\Projects\aiqt-readout"
+python -m venv .venv; .\.venv\Scripts\Activate.ps1          # once; if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[qpu]"
 python -c "from qiskit_ibm_runtime import QiskitRuntimeService as S; S.save_account(channel='ibm_quantum_platform', token='<YOUR_API_KEY>', set_as_default=True)"
-#   add instance='<your instance CRN>' if your account has several instances
-jupyter lab notebooks/qpu_execution.ipynb
+
+python scripts\run_qpu.py --mode simulate                    # rehearsal on a noisy fake backend (free, a few minutes)
+python scripts\run_qpu.py --mode qpu                         # the real run (least-busy backend)
+python scripts\run_qpu.py --mode qpu --backend ibm_fez       # or a specific backend
+python scripts\run_qpu.py --mode qpu --resume <job id>       # collect a job if the terminal was closed while waiting
 ```
 
-1. Run every cell with `MODE = "simulate"` (free; noisy fake backend). Check the circuit table and the time estimate.
-2. Set `MODE = "qpu"` and `CONFIRM_QPU = True`, optionally `BACKEND_NAME = "ibm_fez"`, and run again. The default settings estimate about 70 s of QPU time; the hard cap is 540 s.
-3. Outputs land in `results/qpu/<timestamp>_qpu/` (`raw_counts.json` with job IDs and QPU seconds, `summary.json`, PDFs). Commit `summary.json` and the PDFs you use in the paper; never commit your token.
+The notebook `notebooks/qpu_execution.ipynb` runs the same routine. Outputs go to `results/qpu/<timestamp>_<mode>/`: `REPORT_QPU.md`, `summary.json`, `raw.json` (job ID, usage, qubit layouts), `shots.npz` (every shot), `isa_circuits.qpy`, `backend_properties.json` and figures. Never commit your token.
 
 ## 4. Local development
 
 ```bash
-pytest -q                                  # 48 tests
+pytest -q                                  # all tests
 ruff check src tests
 aiqtr all configs/smoke.yaml               # ~1 minute
 python scripts/reproduce_fsr.py            # FSR fidelity check vs the published RMSEs

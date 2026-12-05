@@ -73,3 +73,15 @@ Median [min–max] over seeds, Burgers N=256:
 | block vs RSR | 1% | 0.67 [0.60–0.89] | 0.25 [0.21–0.29] |
 
 **Nuance for the paper.** At N = 256 block readout beats RSR only at low accuracy. At 1% (test) and at 2% on extrapolation, RSR is cheaper, because a sharp shock needs many retained modes while RSR's cost `~N/4S` is still small at N = 256. Block readout's advantage comes from its N-independence: it is 5.1× cheaper than RSR at N = 1024 at 2%. `configs/burgers_1d_n12.yaml` (N = 4096) adds the third grid point.
+
+## 8. Third grid size: N = 4096 (5 Dec 2026, `configs/burgers_1d_n12.yaml`)
+
+| method | 5% | 2% | 1% | 0.5% |
+| --- | --- | --- | --- | --- |
+| RSR | 4.12e5 | 2.56e6 | not reached | not reached |
+| FSR-paper | 2.17e4 | 2.98e5 | 2.29e6 | not reached |
+| FSR-diff | 1.04e4 | 1.30e5 | 7.92e5 | 3.88e6 |
+| FSR-mirror | 1.09e4 | 1.29e5 | 7.83e5 | 3.93e6 |
+| PODR | 3.82e4 | 9.42e5 | not reached | not reached |
+
+**Grid-size independence over a 16× range.** FSR-diff shots to 2%: 1.25e5 (N=256), 1.25e5 (N=1024), 1.30e5 (N=4096). RSR: 1.59e5, 6.40e5, 2.56e6 (∝ N). At N = 4096 block readout beats RSR at every accuracy: 20× at 2%, and RSR does not reach 1% within 1e7 shots. On extrapolation at 2%: FSR-diff 1.15e6 vs RSR 2.56e6. The small-N exception (RSR wins at 1% for N = 256, §7) disappears as N grows.

@@ -28,6 +28,8 @@ Estimators
   ``g = 2e - d - 1/sqrt(M)``, ``c_k = sgn(g_k + delta) d_k`` with
   ``delta = 2 / sqrt(N_sum)`` (their Remark 4). Shots are split equally
   between the two circuits (their experiments use N_shot1 = N_shot2).
+* ``"hybrid"``: magnitudes ``d_k`` from the magnitude circuit, signs from
+  ``P(0,k) - P(1,k)`` of the shift circuit (same circuits and split as "paper").
 * ``"difference"``: ``Re(c_k) = sqrt(M) (P(0,k) - P(1,k))`` (and the same with
   the imaginary shift for ``Im c_k``). Unbiased, uses both ancilla outcomes,
   needs no magnitude circuit. Offered to FSR and AIQT-R alike so that the
@@ -271,6 +273,22 @@ class _BlockReadout(ReadoutMethod):
         delta = 2.0 / math.sqrt(max(int(cnt[: self.m].sum()), 1))
         return np.where(g + delta > 0, 1.0, -1.0) * d
 
+    def _estimate_hybrid(self, c: np.ndarray, shots: int, rng) -> np.ndarray:
+        """Magnitudes from the magnitude circuit, signs from the two-outcome difference.
+
+        Same two circuits and shot split as the paper estimator. On noisy
+        hardware the deep shift circuit attenuates ``P0 - P1`` but rarely flips
+        its sign, while the magnitude circuit is shallow.
+        """
+        if self.complex_mode:
+            raise ValueError("the hybrid estimator requires real block coefficients")
+        s1, s2 = _split_shots(shots, 2)
+        mag = np.concatenate([np.abs(c) ** 2, [max(1 - np.sum(np.abs(c) ** 2), 0.0)]])
+        d = np.sqrt(_multinomial(rng, s1, mag)[: self.m] / s1)
+        cnt = _multinomial(rng, s2, self._shift_probs(c, imaginary=False))
+        diff = (cnt[: self.m] - cnt[self.m : 2 * self.m]) / s2
+        return np.where(diff >= 0, 1.0, -1.0) * d
+
     def coefficients(self, f: np.ndarray) -> np.ndarray:
         psi, _ = _norm(f.ravel())
         return self.A @ psi
@@ -282,8 +300,8 @@ class _BlockReadout(ReadoutMethod):
         if self.estimator == "difference":
             y = self._estimate_difference(c, shots, rng)
             circuits = dict(zip(("shift_re", "shift_im"), self.shot_split(shots)))
-        elif self.estimator == "paper":
-            y = self._estimate_paper(c, shots, rng)
+        elif self.estimator in ("paper", "hybrid"):
+            y = self._estimate_paper(c, shots, rng) if self.estimator == "paper" else self._estimate_hybrid(c, shots, rng)
             s1, s2 = _split_shots(shots, 2)
             circuits = {"magnitude": s1, "shift_re": s2}
         else:

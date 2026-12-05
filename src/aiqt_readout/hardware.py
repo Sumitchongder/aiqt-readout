@@ -51,6 +51,14 @@ def fsr_paper_estimate(mag_counts: dict[str, int], shift_counts: dict[str, int],
     return np.where(g + delta > 0, 1.0, -1.0) * d
 
 
+def hybrid_estimate(mag_counts: dict[str, int], shift_counts: dict[str, int], n_data: int, m_keep: int) -> np.ndarray:
+    """Magnitudes from the magnitude circuit, signs from ``P(0,k) - P(1,k)`` of the shift circuit."""
+    mag = counts_to_array(mag_counts, n_data)
+    d = np.sqrt(mag[:m_keep] / mag.sum())
+    p0, p1, _ = shift_probabilities(shift_counts, n_data, m_keep)
+    return np.where(p0 - p1 >= 0, 1.0, -1.0) * d
+
+
 def block_mass(mag_counts: dict[str, int], n_data: int, m_keep: int) -> float:
     """Fraction of magnitude-circuit shots that land in the block (energy compaction)."""
     arr = counts_to_array(mag_counts, n_data)

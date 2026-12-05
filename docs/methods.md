@@ -47,6 +47,7 @@ P(a=0,k) = |c_k + s r_k|^2 / 4,   P(a=1,k) = |c_k - s r_k|^2 / 4,   s in {1, i}
 **Estimators.**
 
 * *Paper (FSR):* magnitude circuit `d_k = sqrt(p_k)`; shift circuit `e_k = sqrt(P(0,k))`; `g = 2e - d - M^-1/2`; `c_k = sgn(g_k + delta) d_k`, `delta = 2 / sqrt(N_sum)` (their Remark 4), equal shots per circuit (their experiments). Real coefficients only.
+* *Hybrid estimator (this work):* magnitudes `d_k` from the magnitude circuit, signs from `P(0,k) - P(1,k)` of the shift circuit; same circuits and shot split as the paper estimator. Hardware noise shrinks `P(0,k) - P(1,k)` but rarely flips its sign, while the magnitude circuit is shallow.
 * *Two-outcome (Hadamard-test) estimator:* `Re c_k = sqrt(M) (P(0,k) - P(1,k))`, and `Im c_k` from the imaginary shift. Unbiased; no magnitude circuit; no sign threshold. Using both ancilla outcomes is standard for Hadamard tests; the contribution here is its use in FSR-type readout and the error model below. [`test_difference_estimator_is_unbiased`]
 
 **Variance.** With `P0 + P1 = (|c_k|^2 + 1/M)/2` and `P0 - P1 = Re(c_k)/sqrt(M)`:
@@ -98,7 +99,13 @@ The second (noise-aware) term is the Neyman-allocated shot noise at a reference 
 
 Transpiled two-qubit-gate counts are produced by `circuits.two_qubit_count` and in the QPU notebook. Amplitude encoding stands in for the PDE solver everywhere; its cost is common to all methods and is reported separately.
 
-## 8. Limitations
+## 8. Hardware study (`hardware_experiment.py`, `scripts/run_qpu.py`)
+
+All circuits go into **one** Runtime job (same calibration, back to back). (A) Magnitude circuits for the QFT, Hadamard and learned AIQT at 4–7 qubits: probability in the block, ideal vs measured. (B) For 3 test snapshots at 2 and 3 data qubits: RSR, the mirror-extension magnitude circuit and the shift circuit, each run with the full shot count. Every shot is stored, so for each budget `S` the estimators use random subsamples without replacement: two-outcome uses `S` shift shots; sign rule and hybrid use `S/2` magnitude plus `S/2` shift shots; RSR uses `S` shots. Noiseless curves apply the same estimators to simulated draws. Subsamples near the full count overlap, so their spread understates the uncertainty at the largest `S`. Norm rescaling (using the known `||f||`) is reported separately from raw results. (C) Even vs mirror extension, transpiled only. On IBM Fez the mirror extension needs 4–5× fewer two-qubit gates (magnitude circuit, 3 data qubits: 101 → 24; shift circuit: 909 → 278).
+
+Counts-based hardware estimators are checked against the simulation model on exact noiseless circuit statistics [`test_hardware_estimators_on_noiseless_counts_match_model`].
+
+## 9. Limitations
 
 * The solver is not simulated; every method reads the exact solution state.
 * The cavity generator is first-order upwind; publication figures should use converged external data (`pde: external`).
