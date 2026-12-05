@@ -43,3 +43,33 @@ Sandbox 64×64 run (`configs/cavity_2d_64.yaml`, 10 repeats; to be repeated on t
 ## 5. Fidelity checks (job 605945)
 
 `scripts/reproduce_fsr.py` reproduces the published RSR RMSEs of Huang et al. to < 1% (8.854e-3 vs 8.934e-3; 2.148e-2 vs 2.145e-2). FSR medians match their single runs (f2: 1.58e-2 vs 1.63e-2; f1: 3.2e-3 vs 2.6e-3). Heavy tails come from sign errors, which they describe.
+
+## 6. Reruns with the mirror extension (4 Dec 2026, update 2)
+
+Every method present in the first run reproduced its shots-to-target values exactly (same cluster, same seeds). New methods, shots to 2% (test / extrapolation):
+
+| study | FSR-diff | FSR-mirror | AIQT-R(pair+mirror) |
+| --- | --- | --- | --- |
+| Burgers N=256 | 1.25e5 / 1.23e6 | 1.24e5 / 4.89e5 | 1.26e5 / not reached |
+| advection-diffusion | 1.15e5 / 1.30e5 | 1.17e5 / 1.41e5 | 1.18e5 / 1.36e5 |
+| cavity 32×32 | not reached | not reached | not reached |
+| cavity 64×64 (5%) | not reached | 1.65e6 | – |
+
+* On periodic data, mirror ≈ even extension, as expected.
+* AIQT-R(pair+mirror) lands *away* from the QFT (multipliers deviate by 0.7–1.0) at almost the same validation loss. The loss landscape is flat around the QFT. Off-QFT optima generalise worse: on Burgers extrapolation it does not reach 2%, while FSR-mirror does (4.9e5).
+* Cavity 32×32: learning with the mirror extension lowers the validation loss 7× relative to the even-extension QFT (1.07e-2 vs 7.88e-2 at 16×16). This is the only data set where learning clearly helps (fixed geometry), but not enough to reach 5%.
+
+## 7. Seed spread (5 seeds, `scripts/summarize_seeds.py`)
+
+Median [min–max] over seeds, Burgers N=256:
+
+| ratio | target | test | extrapolation |
+| --- | --- | --- | --- |
+| kill ratio (best FSR / AIQT-R) | 2% | 1.00 [0.98–1.03] | 1.00 [0.80–1.01] |
+| estimator gain (FSR-paper / FSR-diff) | 2% | 3.05 [2.19–3.72] | 3.59 [2.43–4.67] |
+| estimator gain | 1% | 6.22 [3.32–∞] (published estimator fails in 1/5 seeds) | ∞ (published estimator never reaches 1%) |
+| block vs RSR (RSR / FSR-diff) | 5% | 2.31 [2.11–2.49] | 0.80 [0.71–1.31] |
+| block vs RSR | 2% | 1.19 [1.09–1.27] | 0.21 [0.13–0.43] |
+| block vs RSR | 1% | 0.67 [0.60–0.89] | 0.25 [0.21–0.29] |
+
+**Nuance for the paper.** At N = 256 block readout beats RSR only at low accuracy. At 1% (test) and at 2% on extrapolation, RSR is cheaper, because a sharp shock needs many retained modes while RSR's cost `~N/4S` is still small at N = 256. Block readout's advantage comes from its N-independence: it is 5.1× cheaper than RSR at N = 1024 at 2%. `configs/burgers_1d_n12.yaml` (N = 4096) adds the third grid point.

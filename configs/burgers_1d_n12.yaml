@@ -1,0 +1,34 @@
+# Grid scaling, third point: Burgers shock at N = 4096 (12 data qubits).
+# Baselines only (no AIQT): training at this size adds hours, and AIQT returns the QFT at
+# N = 256 and N = 1024. Together with burgers_1d_killtest (N = 256) and burgers_1d_n10
+# (N = 1024) this tests the claim that block-readout cost does not depend on N.
+name: burgers_1d_n12
+output_dir: results
+cache_dir: data
+dataset:
+  pde: burgers_1d
+  grid_qubits: [12]
+  counts: {train: 60, val: 20, test: 30, test_extrap: 20}
+  ranges:
+    nu: [0.002, 0.01, log]
+    amplitude: [0.3, 0.6, lin]
+    t: [0.3, 0.8, lin]
+  extrap_ranges:
+    nu: [0.001, 0.002, log]
+  fixed: {n_fine: 4096, mean: 1.0}
+  seed: 0
+bench:
+  shots: [316, 1000, 3162, 10000, 31623, 100000, 316228, 1000000, 3162278, 10000000]
+  repeats: 20
+  targets: [0.05, 0.02, 0.01, 0.005]
+  primary_target: 0.02
+  kill_threshold: 1.5
+  kill_candidate: FSR-diff          # no AIQT here; KILL_TEST.md compares FSR-diff with the published FSR
+  kill_baselines: [FSR-paper]
+  methods:
+    - {label: RSR, kind: rsr, hyper: [0]}
+    - {label: FSR-paper, kind: fsr, estimator: paper, hyper: [8, 16, 32, 64, 128]}
+    - {label: FSR-diff, kind: fsr, estimator: difference, hyper: [8, 16, 32, 64, 128]}
+    - {label: FSR-mirror, kind: fsr, estimator: difference, extend: mirror, hyper: [8, 16, 32, 64, 128]}
+    - {label: PODR, kind: podr, hyper: [4, 8, 16, 32]}
+extra: {example_shots: 10000}

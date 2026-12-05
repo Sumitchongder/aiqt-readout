@@ -48,6 +48,8 @@ The pivot paper is *"Readout for quantum PDE solvers under equal shot budgets: e
 | 3 Dec 2026 | Cavity failure of FSR/AIQT diagnosed: even extension needs f(0)=f(L). Added mirror (DCT-II) extension: no endpoint condition, no controlled incrementer | truncation 0.259 -> 0.067 at 16x16 (32x32 cavity) |
 | 3 Dec 2026 | N=1024 extrapolation gap explained as model-selection artifact (validation picks M=32 vs 64), not overfitting | learned transform = QFT exactly |
 | 3 Dec 2026 | Kill-test definition (candidate, baselines) left unchanged; mirror variants reported alongside and appended at the end of method lists | pre-registration; reproducibility |
+| 4 Dec 2026 | Mirror reruns reproduce all earlier numbers exactly; learned AIQT+mirror leaves the QFT but generalises worse | `docs/hpc_results_2026-12-03.md` §6 |
+| 5 Dec 2026 | Seed spread computed; estimator gain at 2% = 3.05 [2.19–3.72]; at N=256 RSR beats block readout at 1% -> add N=4096 grid point | §7; `configs/burgers_1d_n12.yaml` |
 | 3 Dec 2026 | QPU readout experiment at 3 data qubits | 4 qubits needs ~320 two-qubit gates (controlled state preparation); fake-Fez error 0.42 raw vs 0.05 norm-rescaled at 3 qubits |
 
 ## Pilot results (sandbox, 2 CPUs, reduced sizes; to be replaced by HPC runs)
